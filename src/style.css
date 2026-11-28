@@ -141,6 +141,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   transition: color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
 }
 
@@ -182,6 +183,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   transition: color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
 }
 
@@ -296,7 +298,8 @@ body {
 .canvas3d-host {
   flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   position: relative;
 }
 
@@ -451,6 +454,7 @@ body {
   border: none;
   padding: 0;
   cursor: pointer;
+  touch-action: manipulation;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -966,5 +970,91 @@ input:focus-visible {
   .viewport-panel {
     height: 64vh;
     min-height: 440px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 8px 10px 16px;
+    gap: 10px;
+  }
+  .topbar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15px;
+  }
+  .brand-subtitle {
+    font-size: 11px;
+  }
+  .view-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .seg-btn {
+    justify-content: center;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .icon-btn {
+    justify-content: center;
+    height: 38px;
+  }
+  .viewport-panel {
+    height: 62dvh;
+    min-height: 400px;
+  }
+  .Hud-top-strip {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .turn-indicator {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .floating-speech,
+  .board2d-speech {
+    max-width: min(240px, calc(100vw - 44px));
+    font-size: 11.5px;
+  }
+  .protest-toast {
+    bottom: 38px;
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+  .protest-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .viewport-footer {
+    padding: 6px 10px;
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .board2d-host {
+    padding: 52px 8px 12px;
+  }
+  .board2d-wrapper {
+    padding: 8px;
   }
 }

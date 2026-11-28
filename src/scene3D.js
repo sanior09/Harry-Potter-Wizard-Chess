@@ -271,7 +271,10 @@ export class WizardScene3D {
     const h = this.container.clientHeight || 600;
 
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 80);
-    this.camera.position.set(0, 6.5, 7.8);
+    this.updateResponsiveFov();
+    const initPreset = this.get3DCameraPreset('3d');
+    this.camera.position.copy(initPreset.pos);
+    this._wasPortrait = (w / h) < 1.0;
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -282,14 +285,16 @@ export class WizardScene3D {
     this.renderer.toneMappingExposure = 1.15;
 
     this.container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.style.touchAction = 'none';
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
     this.controls.target.set(0, 0.35, 0);
     this.controls.minDistance = 3.2;
-    this.controls.maxDistance = 16.5;
+    this.controls.maxDistance = 24.0;
     this.controls.maxPolarAngle = Math.PI * 0.465;
+    this.controls.update();
     this.controls.addEventListener('start', () => {
       this._camTweenId = (this._camTweenId || 0) + 1;
     });
@@ -454,7 +459,7 @@ export class WizardScene3D {
     }
 
     // 8 Atmospheric Outer Hogwarts Gothic Stone Columns & Lintel Beams around Chamber Perimeter
-    const colShaftGeo = new THREE.CylinderGeometry(0.45, 0.56, 8.6, 8);
+    const colShaftGeo = new THREE.CylinderGeometry(0.50, 0.62, 13.2, 8);
     const colCapGeo = new THREE.BoxGeometry(1.42, 0.44, 1.42);
     const colMat = new THREE.MeshStandardMaterial({
       color: 0x171a22,
@@ -466,12 +471,12 @@ export class WizardScene3D {
     const colPositions = [];
     for (let c = 0; c < 8; c++) {
       const ang = (c * Math.PI * 2) / 8 + Math.PI / 8;
-      const cx = Math.cos(ang) * 9.5;
-      const cz = Math.sin(ang) * 9.5;
+      const cx = Math.cos(ang) * 14.5;
+      const cz = Math.sin(ang) * 14.5;
       colPositions.push(new THREE.Vector3(cx, 0, cz));
 
       const shaft = new THREE.Mesh(colShaftGeo, colMat);
-      shaft.position.set(cx, 3.85, cz);
+      shaft.position.set(cx, 6.2, cz);
       shaft.receiveShadow = true;
       this.scene.add(shaft);
 
@@ -480,7 +485,7 @@ export class WizardScene3D {
       this.scene.add(base);
 
       const capital = new THREE.Mesh(colCapGeo, colMat);
-      capital.position.set(cx, 8.05, cz);
+      capital.position.set(cx, 12.8, cz);
       this.scene.add(capital);
     }
 
@@ -492,7 +497,7 @@ export class WizardScene3D {
       const span = p0.distanceTo(p1);
       const beamGeo = new THREE.BoxGeometry(span, 0.68, 0.72);
       const beam = new THREE.Mesh(beamGeo, colMat);
-      beam.position.set(mid.x, 8.45, mid.z);
+      beam.position.set(mid.x, 13.25, mid.z);
       beam.rotation.y = Math.atan2(p0.z - p1.z, p1.x - p0.x);
       this.scene.add(beam);
     }
@@ -827,16 +832,39 @@ export class WizardScene3D {
     }
   }
 
+  updateResponsiveFov() {
+    if (!this.camera) return;
+    const aspect = Math.max(this.camera.aspect || 1.33, 0.5);
+    const baseTanHalfV = Math.tan(THREE.MathUtils.degToRad(20)); // 40deg vertical FOV on desktop
+    const minTanHalfH = 0.48; // Keep full 8-column board + rim framed horizontally on portrait screens
+    const requiredTanHalfV = Math.max(baseTanHalfV, minTanHalfH / aspect);
+    const targetFov = Math.min(68, THREE.MathUtils.radToDeg(2 * Math.atan(requiredTanHalfV)));
+    if (Math.abs(this.camera.fov - targetFov) > 0.1) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  get3DCameraPreset(mode) {
+    const isPortrait = (this.camera?.aspect || 1.33) < 1.0;
+    if (mode === '3d-top') {
+      const zTilt = this.flipped ? -0.01 : 0.01;
+      const yTop = isPortrait ? 11.8 : 11.2;
+      return { pos: new THREE.Vector3(0, yTop, zTilt), target: new THREE.Vector3(0, 0, 0) };
+    }
+    const zMag = isPortrait ? 10.6 : 7.8;
+    const yVal = isPortrait ? 9.8 : 6.5;
+    const zSide = this.flipped ? -zMag : zMag;
+    return { pos: new THREE.Vector3(0, yVal, zSide), target: new THREE.Vector3(0, isPortrait ? 0.2 : 0.35, 0) };
+  }
+
   setCameraMode(mode) {
     this.cameraMode = mode;
-    if (mode === '3d') {
+    this.updateResponsiveFov();
+    if (mode === '3d' || mode === '3d-top') {
       this.controls.enabled = true;
-      const zSide = this.flipped ? -7.8 : 7.8;
-      this.smoothCameraTo(new THREE.Vector3(0, 6.5, zSide), new THREE.Vector3(0, 0.35, 0));
-    } else if (mode === '3d-top') {
-      this.controls.enabled = true;
-      const zTilt = this.flipped ? -0.01 : 0.01;
-      this.smoothCameraTo(new THREE.Vector3(0, 11.2, zTilt), new THREE.Vector3(0, 0, 0));
+      const { pos, target } = this.get3DCameraPreset(mode);
+      this.smoothCameraTo(pos, target);
     } else if (mode === '3d-roleplay' && this.roleplaySquare) {
       this.alignRoleplayCamera(this.roleplaySquare);
     }
@@ -1284,19 +1312,43 @@ export class WizardScene3D {
 
   bindEvents() {
     let downPos = { x: 0, y: 0 };
+    const activePointers = new Set();
+    let downPointerId = null;
+    let wasMultiTouch = false;
 
     this.renderer.domElement.addEventListener('pointerdown', (e) => {
-      downPos = { x: e.clientX, y: e.clientY };
+      activePointers.add(e.pointerId);
+      if (activePointers.size > 1) {
+        wasMultiTouch = true;
+      } else {
+        wasMultiTouch = false;
+        downPointerId = e.pointerId;
+        downPos = { x: e.clientX, y: e.clientY };
+      }
     });
 
     this.renderer.domElement.addEventListener('pointerup', (e) => {
-      if (this.isAnimating) return;
+      activePointers.delete(e.pointerId);
+      const multiTouchActive = wasMultiTouch;
+      if (activePointers.size === 0) {
+        wasMultiTouch = false;
+      }
+      if (this.isAnimating || multiTouchActive || e.pointerId !== downPointerId) return;
+
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 7) return; // Was an OrbitControls drag, not a click
+      const tapThreshold = e.pointerType === 'touch' ? 16 : 7;
+      if (dist > tapThreshold) return; // Was an OrbitControls drag, not a tap/click
 
       const sq = this.pickSquareFromEvent(e);
       if (sq) {
         this.callbacks.onSquareClick?.(sq);
+      }
+    });
+
+    this.renderer.domElement.addEventListener('pointercancel', (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        wasMultiTouch = false;
       }
     });
 
@@ -1305,7 +1357,7 @@ export class WizardScene3D {
     let lastHoverSquare = null;
 
     this.renderer.domElement.addEventListener('pointermove', (e) => {
-      if (this.isAnimating || this.paused) return;
+      if (e.pointerType === 'touch' || this.isAnimating || this.paused) return;
       lastMoveEvent = e;
       if (hoverRafPending) return;
       hoverRafPending = true;
@@ -1350,8 +1402,14 @@ export class WizardScene3D {
     const h = this.container.clientHeight;
     if (!w || !h) return;
     this.camera.aspect = w / h;
+    this.updateResponsiveFov();
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    const isPortrait = (w / h) < 1.0;
+    if (!this.isAnimating && (this.cameraMode === '3d' || this.cameraMode === '3d-top') && isPortrait !== this._wasPortrait) {
+      this._wasPortrait = isPortrait;
+      this.setCameraMode(this.cameraMode);
+    }
   }
 
   startLoop() {
@@ -1504,7 +1562,8 @@ export class WizardScene3D {
           if (proj.z < 1) {
             const x = (proj.x * 0.5 + 0.5) * this.container.clientWidth;
             const y = (-proj.y * 0.5 + 0.5) * this.container.clientHeight;
-            this.speechEl.style.left = `${Math.min(this.container.clientWidth - 140, Math.max(140, x))}px`;
+            const pad = Math.min(140, Math.floor(this.container.clientWidth * 0.42));
+            this.speechEl.style.left = `${Math.min(this.container.clientWidth - pad, Math.max(pad, x))}px`;
             this.speechEl.style.top = `${Math.max(48, y)}px`;
           }
         }
