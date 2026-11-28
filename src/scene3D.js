@@ -76,6 +76,76 @@ function createRuneLabelTexture(text) {
   return tex;
 }
 
+function createMarbleTileTexture(isLight) {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = isLight ? '#999080' : '#1f232b';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle weathered stone mottling
+  for (let i = 0; i < 42; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 12 + Math.random() * 34;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    const tone = isLight
+      ? (i % 2 === 0 ? 'rgba(225, 218, 204, 0.14)' : 'rgba(92, 85, 72, 0.14)')
+      : (i % 2 === 0 ? 'rgba(56, 62, 76, 0.18)' : 'rgba(12, 14, 18, 0.22)');
+    g.addColorStop(0, tone);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Natural marble veins & hairline age cracks
+  for (let v = 0; v < 7; v++) {
+    ctx.strokeStyle = isLight ? 'rgba(72, 66, 56, 0.22)' : 'rgba(145, 152, 168, 0.14)';
+    ctx.lineWidth = 0.8 + Math.random() * 1.4;
+    ctx.beginPath();
+    let x = Math.random() * size;
+    let y = Math.random() * size;
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      x += (Math.random() - 0.5) * 70;
+      y += (Math.random() - 0.5) * 70;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Chiseled tile bevel border
+  ctx.strokeStyle = isLight ? 'rgba(42, 38, 32, 0.34)' : 'rgba(6, 7, 10, 0.60)';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, size - 8, size - 8);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createTorchGlowTexture() {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 224, 130, 0.92)');
+  grad.addColorStop(0.28, 'rgba(255, 138, 42, 0.52)');
+  grad.addColorStop(0.65, 'rgba(200, 72, 16, 0.15)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createDustPuffTexture() {
   const size = 128;
   const canvas = document.createElement('canvas');
@@ -266,6 +336,20 @@ export class WizardScene3D {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
+    // Stepped lower stone dais beneath the main board plinth
+    const daisGeo = new THREE.BoxGeometry(10.1, 0.18, 10.1);
+    const daisMat = new THREE.MeshStandardMaterial({
+      color: 0x13161b,
+      roughness: 0.88,
+      metalness: 0.06,
+      bumpMap: this.stoneBump,
+      bumpScale: 0.03,
+    });
+    const dais = new THREE.Mesh(daisGeo, daisMat);
+    dais.position.y = -0.34;
+    dais.receiveShadow = true;
+    this.boardGroup.add(dais);
+
     // Outer carved stone plinth frame
     const frameGeo = new THREE.BoxGeometry(9.05, 0.32, 9.05);
     const frameMat = new THREE.MeshStandardMaterial({
@@ -281,33 +365,37 @@ export class WizardScene3D {
     frame.castShadow = true;
     this.boardGroup.add(frame);
 
-    // Inner brass inlay border trim
-    const trimGeo = new THREE.BoxGeometry(8.22, 0.12, 8.22);
+    // Inner aged-brass inlay border trim
+    const trimGeo = new THREE.BoxGeometry(8.24, 0.12, 8.24);
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x7c6134,
-      roughness: 0.45,
-      metalness: 0.68,
+      color: 0x8b6d3b,
+      roughness: 0.42,
+      metalness: 0.72,
     });
     const trim = new THREE.Mesh(trimGeo, trimMat);
-    trim.position.y = -0.065;
+    trim.position.y = -0.064;
     trim.receiveShadow = true;
     this.boardGroup.add(trim);
 
-    // 64 Carved Stone Squares
-    const tileGeo = new THREE.BoxGeometry(0.975, 0.12, 0.975);
+    // 64 Carved Marble Stone Squares
+    const tileGeo = new THREE.BoxGeometry(0.98, 0.12, 0.98);
+    const lightMarbleTex = createMarbleTileTexture(true);
+    const darkMarbleTex = createMarbleTileTexture(false);
     const baseLightMat = new THREE.MeshStandardMaterial({
-      color: 0x8f8779,
+      color: 0xffffff,
+      map: lightMarbleTex,
       roughness: 0.72,
       metalness: 0.04,
       bumpMap: this.stoneBump,
-      bumpScale: 0.015,
+      bumpScale: 0.018,
     });
     const baseDarkMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1e24,
-      roughness: 0.58,
+      color: 0xffffff,
+      map: darkMarbleTex,
+      roughness: 0.56,
       metalness: 0.12,
       bumpMap: this.stoneBump,
-      bumpScale: 0.018,
+      bumpScale: 0.020,
     });
 
     // 3D Floating Legal Move & Capture Rune Rings (clear visual signifiers above stone tiles)
@@ -365,20 +453,23 @@ export class WizardScene3D {
       }
     }
 
-    // 8 Atmospheric Outer Hogwarts Gothic Stone Columns around Chamber Perimeter
-    const colShaftGeo = new THREE.CylinderGeometry(0.45, 0.55, 8.5, 8);
-    const colCapGeo = new THREE.BoxGeometry(1.35, 0.42, 1.35);
+    // 8 Atmospheric Outer Hogwarts Gothic Stone Columns & Lintel Beams around Chamber Perimeter
+    const colShaftGeo = new THREE.CylinderGeometry(0.45, 0.56, 8.6, 8);
+    const colCapGeo = new THREE.BoxGeometry(1.42, 0.44, 1.42);
     const colMat = new THREE.MeshStandardMaterial({
-      color: 0x161920,
+      color: 0x171a22,
       roughness: 0.88,
       metalness: 0.06,
       bumpMap: this.stoneBump,
       bumpScale: 0.03,
     });
+    const colPositions = [];
     for (let c = 0; c < 8; c++) {
       const ang = (c * Math.PI * 2) / 8 + Math.PI / 8;
       const cx = Math.cos(ang) * 9.5;
       const cz = Math.sin(ang) * 9.5;
+      colPositions.push(new THREE.Vector3(cx, 0, cz));
+
       const shaft = new THREE.Mesh(colShaftGeo, colMat);
       shaft.position.set(cx, 3.85, cz);
       shaft.receiveShadow = true;
@@ -387,10 +478,27 @@ export class WizardScene3D {
       const base = new THREE.Mesh(colCapGeo, colMat);
       base.position.set(cx, -0.15, cz);
       this.scene.add(base);
+
+      const capital = new THREE.Mesh(colCapGeo, colMat);
+      capital.position.set(cx, 8.05, cz);
+      this.scene.add(capital);
     }
 
-    // Subtle engraved coordinate runes along board border
-    const labelGeo = new THREE.PlaneGeometry(0.36, 0.36);
+    // Overhead stone lintel arches connecting perimeter columns
+    for (let c = 0; c < 8; c++) {
+      const p0 = colPositions[c];
+      const p1 = colPositions[(c + 1) % 8];
+      const mid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
+      const span = p0.distanceTo(p1);
+      const beamGeo = new THREE.BoxGeometry(span, 0.68, 0.72);
+      const beam = new THREE.Mesh(beamGeo, colMat);
+      beam.position.set(mid.x, 8.45, mid.z);
+      beam.rotation.y = Math.atan2(p0.z - p1.z, p1.x - p0.x);
+      this.scene.add(beam);
+    }
+
+    // Crisp golden engraved coordinate runes visible cleanly on the stone rim
+    const labelGeo = new THREE.PlaneGeometry(0.34, 0.34);
     for (let i = 0; i < 8; i++) {
       const fMat = new THREE.MeshBasicMaterial({
         map: createRuneLabelTexture(FILES[i]),
@@ -399,7 +507,7 @@ export class WizardScene3D {
       });
       const fPlane = new THREE.Mesh(labelGeo, fMat);
       fPlane.rotation.x = -Math.PI / 2;
-      fPlane.position.set((i - 3.5) * 1.0, -0.025, 4.28);
+      fPlane.position.set((i - 3.5) * 1.0, 0.002, 4.32);
       this.boardGroup.add(fPlane);
 
       const rMat = new THREE.MeshBasicMaterial({
@@ -409,22 +517,25 @@ export class WizardScene3D {
       });
       const rPlane = new THREE.Mesh(labelGeo, rMat);
       rPlane.rotation.x = -Math.PI / 2;
-      rPlane.position.set(-4.28, -0.025, (3.5 - i) * 1.0);
+      rPlane.position.set(-4.32, 0.002, (3.5 - i) * 1.0);
       this.boardGroup.add(rPlane);
     }
 
-    // 4 Hogwarts Iron & Stone Torch Braziers at chamber corners
+    // 4 Hogwarts Iron & Stone Torch Braziers with Multi-Layer Flames + Warm Halo Glow
     const pillarGeo = new THREE.CylinderGeometry(0.24, 0.34, 2.05, 8);
-    const bowlGeo = new THREE.CylinderGeometry(0.38, 0.18, 0.28, 8);
+    const bowlGeo = new THREE.CylinderGeometry(0.40, 0.18, 0.30, 8);
     const brazierMat = new THREE.MeshStandardMaterial({
-      color: 0x23262c,
-      roughness: 0.72,
-      metalness: 0.35,
+      color: 0x242830,
+      roughness: 0.68,
+      metalness: 0.42,
       bumpMap: this.stoneBump,
       bumpScale: 0.02,
     });
-    const flameGeo = new THREE.ConeGeometry(0.20, 0.52, 7);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9329 });
+    const flameOuterGeo = new THREE.ConeGeometry(0.23, 0.62, 8);
+    const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff7b1c, transparent: true, opacity: 0.88 });
+    const flameInnerGeo = new THREE.ConeGeometry(0.12, 0.42, 7);
+    const flameInnerMat = new THREE.MeshBasicMaterial({ color: 0xffe48a });
+    const glowTex = createTorchGlowTexture();
 
     [
       [-5.1, -5.1],
@@ -442,17 +553,54 @@ export class WizardScene3D {
       bowl.position.set(px, 1.82, pz);
       this.scene.add(bowl);
 
-      const flame = new THREE.Mesh(flameGeo, flameMat);
-      flame.position.set(px, 2.12, pz);
-      this.scene.add(flame);
-      this.torchFlames.push({ mesh: flame, phase: idx * 1.7 });
+      const flameGroup = new THREE.Group();
+      flameGroup.position.set(px, 2.16, pz);
+      const outer = new THREE.Mesh(flameOuterGeo, flameOuterMat);
+      const inner = new THREE.Mesh(flameInnerGeo, flameInnerMat);
+      inner.position.y = -0.06;
+      flameGroup.add(outer, inner);
+      this.scene.add(flameGroup);
 
-      const tLight = new THREE.PointLight(0xff8c38, 7.5, 16, 1.7);
-      tLight.position.set(px, 2.38, pz);
-      // Warm torch point illumination without 6-face cubemap shadow overhead (moonDir handles shadows cleanly)
+      const glowMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      });
+      const glowSprite = new THREE.Sprite(glowMat);
+      glowSprite.position.set(px, 2.26, pz);
+      glowSprite.scale.set(2.4, 2.4, 1);
+      this.scene.add(glowSprite);
+
+      this.torchFlames.push({ mesh: flameGroup, glow: glowSprite, phase: idx * 1.7 });
+
+      const tLight = new THREE.PointLight(0xff8c38, 8.2, 18, 1.6);
+      tLight.position.set(px, 2.42, pz);
       this.scene.add(tLight);
-      this.torchLights.push({ light: tLight, baseIntensity: 7.5, phase: idx * 2.1 });
+      this.torchLights.push({ light: tLight, baseIntensity: 8.2, phase: idx * 2.1 });
     });
+
+    // Enchanted Floating Chamber Dust & Torch Ember Motes (1 single Points draw call)
+    const moteCount = 55;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 12;
+      motePos[i * 3 + 1] = 0.2 + Math.random() * 5.2;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      color: 0xffcf7a,
+      size: 0.065,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.chamberMotes = new THREE.Points(moteGeo, moteMat);
+    this.scene.add(this.chamberMotes);
 
     this.piecesGroup = new THREE.Group();
     this.scene.add(this.piecesGroup);
@@ -1227,13 +1375,26 @@ export class WizardScene3D {
         }
       }
 
-      // Flickering Hogwarts Torch Braziers
+      // Flickering Hogwarts Torch Braziers + Halo Glow + Drifting Chamber Motes
       for (const t of this.torchLights) {
-        t.light.intensity = t.baseIntensity + Math.sin(elapsed * 9.5 + t.phase) * 0.85 + Math.cos(elapsed * 17 + t.phase) * 0.45;
+        t.light.intensity = t.baseIntensity + Math.sin(elapsed * 9.5 + t.phase) * 0.95 + Math.cos(elapsed * 17 + t.phase) * 0.50;
       }
       for (const f of this.torchFlames) {
-        const s = 0.92 + Math.sin(elapsed * 12 + f.phase) * 0.12;
-        f.mesh.scale.set(s, 0.88 + Math.cos(elapsed * 15 + f.phase) * 0.16, s);
+        const s = 0.92 + Math.sin(elapsed * 12 + f.phase) * 0.14;
+        f.mesh.scale.set(s, 0.88 + Math.cos(elapsed * 15 + f.phase) * 0.20, s);
+        if (f.glow) {
+          const g = 2.25 + Math.sin(elapsed * 10 + f.phase) * 0.25;
+          f.glow.scale.set(g, g, 1);
+        }
+      }
+      if (this.chamberMotes) {
+        const posAttr = this.chamberMotes.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          let y = posAttr.getY(i) + dt * 0.16;
+          if (y > 5.4) y = 0.2;
+          posAttr.setY(i, y);
+        }
+        posAttr.needsUpdate = true;
       }
 
       // Physics update for shattered stone chunks & thrown weapons
