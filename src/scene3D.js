@@ -207,8 +207,8 @@ export class WizardScene3D {
     return {
       wBody: new THREE.MeshStandardMaterial({
         color: 0xe6decb,
-        roughness: 0.70,
-        metalness: 0.04,
+        roughness: 0.48,
+        metalness: 0.14,
         bumpMap: this.stoneBump,
         bumpScale: 0.022,
         vertexColors: true,
@@ -228,9 +228,9 @@ export class WizardScene3D {
         vertexColors: true,
       }),
       bBody: new THREE.MeshStandardMaterial({
-        color: 0x343945,
-        roughness: 0.54,
-        metalness: 0.14,
+        color: 0x2a2e38,
+        roughness: 0.40,
+        metalness: 0.28,
         bumpMap: this.stoneBump,
         bumpScale: 0.024,
         vertexColors: true,

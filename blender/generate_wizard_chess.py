@@ -1,24 +1,24 @@
 """
-Hogwarts Wizard's Chess — Movie-Accurate V3 Blender Sculpting Generator
-======================================================================
-Re-sculpted specifically to match the iconic life-sized stone chessmen from
-*Harry Potter and the Philosopher's Stone* (Stuart Craig / Noble Collection):
+Hogwarts Wizard's Chess — Photo-Matched V4 Blender Sculpting Generator
+====================================================================
+Directly modeled after the iconic Philosopher's Stone / Noble Collection
+Wizard's Chess pieces shown in the user's reference photographs:
 
-  - PAWN   : Crouched medieval foot-soldier in kettle-sallet visor helm with
-             overlapping plate tassets, back buckler & twin crossed broadswords
-  - ROOK   : Towering battered Gothic Castle Keep with 4 corner bastion piers,
-             recessed lancet arrow-slits, arched portcullis & broadsword
-  - KNIGHT : Rearing armored Warhorse (chanfron, crinet neck plates, peytral
-             chest armor, raised hooves) with Gothic Armet-visored Knight & sword
-  - BISHOP : Severe Gothic Cleric in sharp split two-horned Mitre, chiseled
-             face, deep-pleated vestments, spell tome & upright arming sword
-  - QUEEN  : Enthroned White/Dark Queen on pointed Gothic Throne, 8-spire
-             coronet, wimple veil, Lewis cheek-hand pose & massive Broadsword
-  - KING   : Towering Bearded Monarch on High-Backed Imperial Throne, arched
-             crown & colossal point-down Royal Greatsword (drops on Checkmate)
+  - PAWN   : Hunched kneeling armored foot-soldier in wide Kettle-Hat helm
+             with a large curved ribbed shield slung across its back & sword
+  - ROOK   : Tall tapered masonry stone tower with an armored warrior
+             emerging waist-up from the turret, gripping a huge curved Kite Shield
+  - KNIGHT : Dynamic 45-deg rearing warhorse (muscular hind legs, flying front
+             hooves, fierce equine head, flowing tail) with armored Knight rider
+  - BISHOP : Tall slender cleric in 14-fold vertical vestments, pointed Mitre,
+             bearded face, tall arched Shepherd's Crook & upright arming sword
+  - QUEEN  : Slender standing female Sovereign with dramatic flared Gothic
+             collar, vertical pleated gown, cape, spiked coronet & longsword
+  - KING   : Broad-shouldered armored Monarch in ribbed plate cuirass, royal
+             cape, gothic crown & two-handed Broadsword held point-down
 
-Optimized clean chiseled-stone topology (~80k tris for all 32 pieces combined)
-with baked vertex-color stone cavity & weathering ('Col' / COLOR_0) for 60 FPS WebGL.
+Uses edge-creased Catmull-Clark Subsurf ('crease_edge' = 0.88 on >36 deg edges)
+for silky-smooth anatomy + razor-sharp armor ridges, plus baked 'Col' cavity!
 """
 
 import math
@@ -44,10 +44,10 @@ def reset_scene():
 def make_pbr_material(
     name,
     base_color,
-    roughness=0.72,
-    metallic=0.05,
+    roughness=0.46,
+    metallic=0.22,
     use_vertex_cavity=True,
-    cavity_factor=0.95,
+    cavity_factor=0.96,
     emission=None,
     emission_strength=0.0,
 ):
@@ -80,9 +80,9 @@ def make_pbr_material(
     if "Metallic" in bsdf.inputs:
         bsdf.inputs["Metallic"].default_value = metallic
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.34
+        bsdf.inputs["Specular IOR Level"].default_value = 0.48
     elif "Specular" in bsdf.inputs:
-        bsdf.inputs["Specular"].default_value = 0.34
+        bsdf.inputs["Specular"].default_value = 0.48
 
     if emission is not None:
         if "Emission Color" in bsdf.inputs:
@@ -97,23 +97,23 @@ def make_pbr_material(
 
 def create_material_library():
     return {
-        "stone_body": make_pbr_material("StoneBody", (0.80, 0.77, 0.70), roughness=0.74, metallic=0.04, cavity_factor=0.96),
-        "stone_trim": make_pbr_material("StoneTrim", (0.58, 0.54, 0.48), roughness=0.58, metallic=0.18, cavity_factor=0.90),
-        "weapon_steel": make_pbr_material("WeaponSteel", (0.64, 0.62, 0.59), roughness=0.40, metallic=0.72, cavity_factor=0.78),
-        "gold_crown": make_pbr_material("AncientBronze", (0.72, 0.58, 0.34), roughness=0.44, metallic=0.62, cavity_factor=0.78),
-        # Movie-authentic aged limestone vs dark basalt/crimson-iron stone for the .blend showcase
-        "white_stone": make_pbr_material("AlabasterWhiteStone", (0.85, 0.81, 0.73), roughness=0.70, metallic=0.04, cavity_factor=0.96),
-        "white_trim": make_pbr_material("WarmBronzeTrim", (0.72, 0.58, 0.34), roughness=0.42, metallic=0.65, cavity_factor=0.80),
-        "black_stone": make_pbr_material("ObsidianBasaltStone", (0.18, 0.19, 0.22), roughness=0.56, metallic=0.14, cavity_factor=0.96),
-        "black_trim": make_pbr_material("ColdIronTrim", (0.44, 0.46, 0.51), roughness=0.38, metallic=0.76, cavity_factor=0.78),
-        "board_light": make_pbr_material("DungeonTileLight", (0.58, 0.55, 0.49), roughness=0.78, metallic=0.02, use_vertex_cavity=False),
-        "board_dark": make_pbr_material("DungeonTileDark", (0.11, 0.12, 0.15), roughness=0.64, metallic=0.08, use_vertex_cavity=False),
-        "board_frame": make_pbr_material("DungeonStoneFrame", (0.18, 0.18, 0.20), roughness=0.84, metallic=0.05, use_vertex_cavity=False),
+        "stone_body": make_pbr_material("StoneBody", (0.76, 0.72, 0.65), roughness=0.48, metallic=0.16, cavity_factor=0.96),
+        "stone_trim": make_pbr_material("StoneTrim", (0.54, 0.50, 0.44), roughness=0.40, metallic=0.32, cavity_factor=0.92),
+        "weapon_steel": make_pbr_material("WeaponSteel", (0.62, 0.61, 0.58), roughness=0.34, metallic=0.76, cavity_factor=0.82),
+        "gold_crown": make_pbr_material("AncientBronze", (0.72, 0.58, 0.34), roughness=0.38, metallic=0.68, cavity_factor=0.80),
+        # Satin gunmetal/pewter vs carved alabaster bone for the .blend showcase (matches reference photos!)
+        "white_stone": make_pbr_material("AlabasterWhiteStone", (0.82, 0.78, 0.70), roughness=0.46, metallic=0.14, cavity_factor=0.96),
+        "white_trim": make_pbr_material("WarmBronzeTrim", (0.72, 0.58, 0.34), roughness=0.36, metallic=0.70, cavity_factor=0.82),
+        "black_stone": make_pbr_material("ObsidianBasaltStone", (0.16, 0.17, 0.20), roughness=0.40, metallic=0.28, cavity_factor=0.98),
+        "black_trim": make_pbr_material("ColdIronTrim", (0.38, 0.40, 0.46), roughness=0.32, metallic=0.80, cavity_factor=0.82),
+        "board_light": make_pbr_material("DungeonTileLight", (0.62, 0.59, 0.53), roughness=0.68, metallic=0.04, use_vertex_cavity=False),
+        "board_dark": make_pbr_material("DungeonTileDark", (0.10, 0.11, 0.13), roughness=0.52, metallic=0.10, use_vertex_cavity=False),
+        "board_frame": make_pbr_material("DungeonStoneFrame", (0.17, 0.17, 0.19), roughness=0.76, metallic=0.08, use_vertex_cavity=False),
     }
 
 
 # ---------------------------------------------------------------------------
-# Chiseled Geometry Primitives (Lean, Crisp, Zero Blobby Subsurf)
+# Sculptural BMesh Primitives (Creased Subsurf + Curved Shields + Anatomy)
 # ---------------------------------------------------------------------------
 
 def add_lathe_profile(bm, profile_rz, segments=20, offset=Vector((0, 0, 0)), scale_xy=(1.0, 1.0),
@@ -126,7 +126,7 @@ def add_lathe_profile(bm, profile_rz, segments=20, offset=Vector((0, 0, 0)), sca
         if fold_count > 0 and fold_amp > 0.0 and fold_z_min <= z <= fold_z_max:
             span = max(0.01, fold_z_max - fold_z_min)
             t = (z - fold_z_min) / span
-            fold_blend = min(1.0, (1.0 - t * 0.5) * math.sin(min(1.0, t * 2.0) * math.pi * 0.5 + 0.35))
+            fold_blend = min(1.0, (1.0 - t * 0.45) * math.sin(min(1.0, t * 2.0) * math.pi * 0.5 + 0.35))
 
         for i in range(segments):
             ang = (2.0 * math.pi * i) / segments
@@ -150,7 +150,7 @@ def add_lathe_profile(bm, profile_rz, segments=20, offset=Vector((0, 0, 0)), sca
         bm.faces.new(rings[-1])
 
 
-def add_sculpted_loft(bm, stations, segs=14, fold_count=0, fold_amp=0.0, cap_start=True, cap_end=True):
+def add_sculpted_loft(bm, stations, segs=12, fold_count=0, fold_amp=0.0, cap_start=True, cap_end=True):
     if len(stations) < 2:
         return
 
@@ -235,91 +235,104 @@ def add_box(bm, size_xyz, center=Vector((0, 0, 0)), rot_euler=(0.0, 0.0, 0.0), t
     return verts
 
 
-def add_gothic_arch_throne(bm, width, depth, height, base_z=0.18, has_armrests=True):
+def add_curved_shield(bm, width=0.28, height=0.44, thickness=0.036, curve_depth=0.065,
+                      center=Vector((0, 0, 0)), rot_euler=(0.0, 0.0, 0.0), ribs=4):
     """
-    Constructs an authentic movie-style carved Gothic Stone Throne with stepped
-    pilasters, pointed lancet arch top, deep recessed seat shadow, and armrests.
+    Sculpts an authentic curved bowed Gothic Kite/Tower Shield with tapered bottom
+    point, raised outer border rim, and embossed horizontal/vertical relief ribs.
     """
-    # Back slab seated cleanly into pedestal
-    back_y = depth * 0.5
-    add_box(bm, (width, depth * 0.28, height * 0.78),
-            center=Vector((0.0, back_y, base_z + height * 0.39)),
-            taper_top=0.96, bevel_z=0.006)
-    # Pointed Gothic arch gable at top of throne
-    add_box(bm, (width * 0.88, depth * 0.26, height * 0.20),
-            center=Vector((0.0, back_y, base_z + height * 0.86)),
-            taper_top=0.12, bevel_z=0.005)
-    # Recessed gothic molding border strips on side stiles
-    for side in (-1.0, 1.0):
-        sx = side * (width * 0.44)
-        add_box(bm, (0.075, depth * 0.34, height * 0.88),
-                center=Vector((sx, back_y - 0.01, base_z + height * 0.44)),
-                taper_top=0.88, bevel_z=0.006)
-        # Attached carved spire finials (overlapping into top of stiles)
-        add_sculpted_loft(bm, [
-            (Vector((sx, back_y - 0.01, base_z + height * 0.82)), 0.044, 0.044),
-            (Vector((sx, back_y - 0.01, base_z + height * 0.96)), 0.026, 0.026),
-            (Vector((sx, back_y - 0.01, base_z + height * 1.06)), 0.006, 0.006),
-        ], segs=8)
+    rot_m = Euler(rot_euler, 'XYZ').to_matrix().to_4x4()
+    mat = Matrix.Translation(center) @ rot_m
 
-        if has_armrests:
-            # Side armrest & front vertical post seated down to plinth!
-            add_box(bm, (0.075, depth * 0.78, 0.075),
-                    center=Vector((sx, back_y - depth * 0.32, base_z + height * 0.42)),
-                    bevel_z=0.006)
-            add_box(bm, (0.075, 0.082, height * 0.44),
-                    center=Vector((sx, back_y - depth * 0.66, base_z + height * 0.22)),
-                    bevel_z=0.006)
+    nx = 6
+    nz = 7
+
+    def shield_width_at(tz):
+        # tz in [0..1] from bottom tip to top rim
+        if tz < 0.55:
+            return width * (0.18 + 0.82 * (tz / 0.55) ** 0.72)
+        return width * (1.0 - 0.06 * ((tz - 0.55) / 0.45))
+
+    front_grid = []
+    back_grid = []
+    for j in range(nz):
+        tz = j / (nz - 1)
+        z = (tz - 0.5) * height
+        row_w = shield_width_at(tz)
+        f_row = []
+        b_row = []
+        for i in range(nx):
+            tx = (i / (nx - 1)) * 2.0 - 1.0  # -1..+1
+            x = tx * (row_w * 0.5)
+            # Bow outward toward -Y in local space
+            bow = -curve_depth * (1.0 - tx * tx)
+            # Embossed rim & rib relief
+            is_rim = (i == 0 or i == nx - 1 or j == 0 or j == nz - 1)
+            rib_bump = 0.0
+            if ribs > 0 and 0 < j < nz - 1 and (j % 2 == 0):
+                rib_bump = 0.009
+            if is_rim:
+                rib_bump = 0.011
+            yf = bow - thickness * 0.5 - rib_bump
+            yb = bow + thickness * 0.5
+            f_row.append(bm.verts.new(mat @ Vector((x, yf, z))))
+            b_row.append(bm.verts.new(mat @ Vector((x, yb, z))))
+        front_grid.append(f_row)
+        back_grid.append(b_row)
+
+    for j in range(nz - 1):
+        for i in range(nx - 1):
+            bm.faces.new([front_grid[j][i], front_grid[j][i + 1], front_grid[j + 1][i + 1], front_grid[j + 1][i]])
+            bm.faces.new([back_grid[j][i], back_grid[j + 1][i], back_grid[j + 1][i + 1], back_grid[j][i + 1]])
+
+    # Stitch perimeter edges
+    for i in range(nx - 1):
+        bm.faces.new([back_grid[0][i], back_grid[0][i + 1], front_grid[0][i + 1], front_grid[0][i]])
+        bm.faces.new([front_grid[-1][i], front_grid[-1][i + 1], back_grid[-1][i + 1], back_grid[-1][i]])
+    for j in range(nz - 1):
+        bm.faces.new([front_grid[j][0], front_grid[j + 1][0], back_grid[j + 1][0], back_grid[j][0]])
+        bm.faces.new([back_grid[j][-1], back_grid[j + 1][-1], front_grid[j + 1][-1], front_grid[j][-1]])
 
 
-def add_sculpted_head(bm, pos, radius=0.12, kind="king"):
-    """
-    Chiseled Lewis-style statue face (cuts=4 clean quad-sphere, ~380 tris):
-    strong angular brow, deeply hollowed eye sockets with carved eyeballs,
-    chiseled nose bridge, stern mouth cut, and carved beard or helmet visor.
-    """
+def add_sculpted_head(bm, pos, radius=0.115, kind="king"):
     temp_bm = bmesh.new()
     bmesh.ops.create_cube(temp_bm, size=1.0)
-    bmesh.ops.subdivide_edges(temp_bm, edges=list(temp_bm.edges), cuts=4, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(temp_bm, edges=list(temp_bm.edges), cuts=3, use_grid_fill=True)
 
     for v in temp_bm.verts:
         p = v.co.normalized()
         nx, ny, nz = p.x, p.y, p.z
 
-        x = nx * radius * 0.85
-        y = ny * radius * 0.96
+        x = nx * radius * 0.84
+        y = ny * radius * 0.94
         z = nz * radius * 1.15
 
-        if ny < -0.22:
-            y = (-0.22 + (ny + 0.22) * 0.74) * radius * 0.96
+        if ny < -0.20:
+            y = (-0.20 + (ny + 0.20) * 0.74) * radius * 0.94
 
         if ny < -0.10:
-            # Angular Gothic Brow Ridge
             if 0.14 < nz < 0.38 and abs(nx) < 0.66:
                 brow = math.cos((nz - 0.26) / 0.12 * math.pi * 0.5)
                 y -= radius * 0.26 * brow * math.cos(nx * 1.5)
 
-            # Deeply carved eye sockets (catches dark stone shadow!)
             for eye_sign in (-1.0, 1.0):
-                dx = (nx - eye_sign * 0.28) / 0.21
-                dz = (nz - 0.02) / 0.16
+                dx = (nx - eye_sign * 0.28) / 0.22
+                dz = (nz - 0.02) / 0.17
                 d2 = dx * dx + dz * dz
                 if d2 < 1.0:
-                    y += radius * 0.32 * math.pow(1.0 - d2, 1.3)
+                    y += radius * 0.34 * math.pow(1.0 - d2, 1.3)
                     if d2 < 0.22:
                         y -= radius * 0.12 * (1.0 - d2 / 0.22)
 
-            # Chiseled straight nose bridge
-            if abs(nx) < 0.17 and -0.26 < nz < 0.20:
-                nw = 1.0 - abs(nx) / 0.17
+            if abs(nx) < 0.18 and -0.26 < nz < 0.20:
+                nw = 1.0 - abs(nx) / 0.18
                 nh = max(0.0, 1.0 - abs(nz + 0.03) / 0.24)
-                y -= radius * 0.32 * nw * (0.45 + 0.55 * nh)
+                y -= radius * 0.34 * nw * (0.45 + 0.55 * nh)
 
-            # Stern mouth cut
             if abs(nx) < 0.28 and -0.40 < nz < -0.28:
                 y += radius * 0.14
 
-            if kind in ("king", "bishop"):
+            if kind in ("king", "bishop", "warder"):
                 if -0.44 < nz < -0.22 and 0.06 < abs(nx) < 0.48:
                     y -= radius * 0.18
                 if nz < -0.32 and abs(nx) < 0.58:
@@ -328,23 +341,21 @@ def add_sculpted_head(bm, pos, radius=0.12, kind="king"):
                     x *= taper
                     y -= radius * 0.24 * (1.0 - bl * 0.35)
                     z -= radius * 0.44 * bl
-                    y -= radius * 0.07 * math.cos(nx * 22.0)
+                    y -= radius * 0.07 * math.cos(nx * 20.0)
 
             elif kind == "queen":
                 if nz < -0.42 and abs(nx) < 0.42:
-                    x *= 0.84
+                    x *= 0.82
                 if abs(nx) > 0.54 and nz < 0.24:
-                    x += (1.0 if nx > 0 else -1.0) * radius * 0.10
-                    y -= radius * 0.06
+                    x += (1.0 if nx > 0 else -1.0) * radius * 0.08
 
             elif kind == "sallet":
-                if -0.05 < nz < 0.16 and abs(nx) < 0.74:
+                if -0.05 < nz < 0.18 and abs(nx) < 0.76:
                     y += radius * 0.38
                 elif nz <= -0.05:
                     y -= radius * 0.22 * (1.0 - abs(nx) * 0.45)
 
             elif kind == "armet":
-                # Pointed medieval knight armet/houndskull visor
                 snout = max(0.0, 1.0 - abs(nx) / 0.58) * max(0.0, 1.0 - abs(nz + 0.10) / 0.62)
                 y -= radius * 0.48 * snout
                 if 0.04 < nz < 0.16 and abs(nx) < 0.65:
@@ -373,12 +384,7 @@ def add_sword_blade(bm, length, width, thickness, base_pos=Vector((0, 0, 0)), ro
     ]
     rings = []
     for z, w, t in sections:
-        pts = [
-            (-w, 0.0, z),
-            (0.0, -t, z),
-            (w, 0.0, z),
-            (0.0, t, z),
-        ]
+        pts = [(-w, 0.0, z), (0.0, -t, z), (w, 0.0, z), (0.0, t, z)]
         rings.append([bm.verts.new(mat @ Vector(p)) for p in pts])
 
     bm.faces.new(list(reversed(rings[0])))
@@ -395,32 +401,32 @@ def add_sword_blade(bm, length, width, thickness, base_pos=Vector((0, 0, 0)), ro
         bm.faces.new([last[i], last[ni], tip])
 
 
-def add_gothic_pedestal(bm, radius=0.34, height=0.20, sides=16, buttresses=4):
+def add_gothic_pedestal(bm, radius=0.32, height=0.16, sides=16, buttresses=4):
+    """Photo-matched multi-tiered octagonal-round collectible base kept flat at z=0."""
     profile = [
         (radius * 1.00, 0.00),
-        (radius * 1.00, height * 0.16),
-        (radius * 0.92, height * 0.25),
-        (radius * 0.94, height * 0.38),
-        (radius * 0.82, height * 0.52),
-        (radius * 0.80, height * 0.68),
-        (radius * 0.74, height * 0.82),
-        (radius * 0.78, height * 0.94),
-        (radius * 0.74, height * 1.05),
+        (radius * 1.00, height * 0.22),
+        (radius * 0.92, height * 0.34),
+        (radius * 0.94, height * 0.48),
+        (radius * 0.82, height * 0.64),
+        (radius * 0.84, height * 0.80),
+        (radius * 0.74, height * 0.94),
+        (radius * 0.75, height * 1.08),
     ]
     add_lathe_profile(bm, profile, segments=sides)
 
-    for i in range(buttresses):
-        ang = i * (2.0 * math.pi / buttresses) + (math.pi / buttresses)
-        bx = math.cos(ang) * radius * 0.85
-        by = math.sin(ang) * radius * 0.85
-        add_box(
-            bm,
-            (0.065, 0.088, height * 0.74),
-            center=Vector((bx, by, height * 0.37)),
-            rot_euler=(0.0, 0.0, ang),
-            taper_top=0.45,
-            bevel_z=0.005,
-        )
+    if buttresses > 0:
+        for i in range(buttresses):
+            ang = i * (2.0 * math.pi / buttresses) + (math.pi / buttresses)
+            bx = math.cos(ang) * radius * 0.84
+            by = math.sin(ang) * radius * 0.84
+            add_box(
+                bm,
+                (0.055, 0.075, height * 0.70),
+                center=Vector((bx, by, height * 0.35)),
+                rot_euler=(0.0, 0.0, ang),
+                taper_top=0.5,
+            )
 
 
 def finalize_sculpted_object(
@@ -428,13 +434,32 @@ def finalize_sculpted_object(
     bm,
     material,
     collection,
-    subsurf_levels=0,
-    noise_amp=0.0020,
-    bevel_width=0.0,
+    subsurf_levels=1,
+    crease_angle_deg=36.0,
+    noise_amp=0.0018,
     bake_cavity=True,
-    edge_split_deg=36.0,
+    edge_split_deg=38.0,
 ):
+    """
+    Applies smart edge-creasing on sharp armor/architectural angles before Subsurf
+    so muscles/drapery subdivide organically while armor rims stay crisp.
+    """
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+
+    if subsurf_levels > 0:
+        crease_layer = bm.edges.layers.float.get("crease_edge")
+        if crease_layer is None:
+            crease_layer = bm.edges.layers.float.new("crease_edge")
+        thresh = math.radians(crease_angle_deg)
+        for e in bm.edges:
+            if len(e.link_faces) == 2:
+                ang = e.calc_face_angle(0.0)
+                if ang > thresh:
+                    e[crease_layer] = 0.88
+            else:
+                e[crease_layer] = 1.0
+
     mesh = bpy.data.meshes.new(name + "_Mesh")
     bm.to_mesh(mesh)
     bm.free()
@@ -449,16 +474,8 @@ def finalize_sculpted_object(
 
     bpy.context.view_layer.objects.active = obj
 
-    if bevel_width > 0:
-        bev = obj.modifiers.new(name="StoneBevel", type="BEVEL")
-        bev.width = bevel_width
-        bev.segments = 1
-        bev.limit_method = "ANGLE"
-        bev.angle_limit = math.radians(34.0)
-        bpy.ops.object.modifier_apply(modifier=bev.name)
-
     if subsurf_levels > 0:
-        sub = obj.modifiers.new(name="SculptSubsurf", type="SUBSURF")
+        sub = obj.modifiers.new(name="CreasedSculptSubsurf", type="SUBSURF")
         sub.levels = subsurf_levels
         sub.render_levels = subsurf_levels
         sub.uv_smooth = 'NONE'
@@ -469,25 +486,14 @@ def finalize_sculpted_object(
     bm_post.verts.ensure_lookup_table()
     bm_post.normal_update()
 
-    rng = random.Random(hash(name) & 0xFFFFFFFF)
-    scar_centers = [
-        Vector((rng.uniform(-0.20, 0.20), rng.uniform(-0.20, 0.20), rng.uniform(0.24, 1.00)))
-        for _ in range(3)
-    ]
-
     if noise_amp > 0:
         for v in bm_post.verts:
             if v.co.z <= 0.012:
                 v.co.z = max(0.0, v.co.z)
                 continue
             n = v.normal if v.normal.length > 0 else Vector((0.0, 0.0, 1.0))
-            turb = noise.turbulence_vector(v.co * 8.5 + Vector((1.7, 3.1, 5.3)), 3, False)
-            disp = (turb.x - 0.5) * noise_amp
-            for sc in scar_centers:
-                d = (v.co - sc).length
-                if d < 0.055:
-                    disp -= 0.004 * (1.0 - d / 0.055)
-            v.co += n * disp
+            turb = noise.turbulence_vector(v.co * 9.0 + Vector((1.7, 3.1, 5.3)), 3, False)
+            v.co += n * ((turb.x - 0.5) * noise_amp)
 
     bmesh.ops.recalc_face_normals(bm_post, faces=bm_post.faces)
     bm_post.normal_update()
@@ -502,11 +508,11 @@ def finalize_sculpted_object(
             else:
                 concavity = 0.0
 
-            cavity_term = 0.85 - max(-0.18, min(0.52, concavity * 12.0))
+            cavity_term = 0.86 - max(-0.20, min(0.56, concavity * 13.5))
             sky_term = 0.78 + 0.22 * max(0.0, v.normal.z)
-            plinth_ao = 0.80 + 0.20 * min(1.0, max(0.0, v.co.z / 0.14))
-            grain = noise.noise(v.co * 13.0) * 0.065
-            shade = max(0.22, min(1.0, cavity_term * sky_term * plinth_ao + grain))
+            plinth_ao = 0.80 + 0.20 * min(1.0, max(0.0, v.co.z / 0.12))
+            grain = noise.noise(v.co * 14.0) * 0.055
+            shade = max(0.20, min(1.0, cavity_term * sky_term * plinth_ao + grain))
             vert_shades[v.index] = shade
 
     bm_post.to_mesh(obj.data)
@@ -522,8 +528,8 @@ def finalize_sculpted_object(
         for poly in obj.data.polygons:
             for loop_idx in poly.loop_indices:
                 v_idx = obj.data.loops[loop_idx].vertex_index
-                s = vert_shades.get(v_idx, 0.84)
-                color_attr.data[loop_idx].color = (s, s * 0.985, s * 0.955, 1.0)
+                s = vert_shades.get(v_idx, 0.85)
+                color_attr.data[loop_idx].color = (s, s * 0.985, s * 0.96, 1.0)
 
     if edge_split_deg > 0:
         split = obj.modifiers.new(name="ChiselEdgeSplit", type="EDGE_SPLIT")
@@ -553,484 +559,526 @@ def apply_and_join(objs, target_name, pivot_world=Vector((0, 0, 0))):
 
 
 # ---------------------------------------------------------------------------
-# 1. PAWN — Movie Kneeling Foot-Soldier (Kettle-Sallet, Tassets, Twin Swords)
+# 1. PAWN — Hunched Kneeling Soldier with Curved Ribbed Back-Shield (Photo 1/2!)
 # ---------------------------------------------------------------------------
 
 def build_pawn(mats, col):
     bm_body = bmesh.new()
-    add_gothic_pedestal(bm_body, radius=0.29, height=0.17, sides=12, buttresses=4)
+    add_gothic_pedestal(bm_body, radius=0.28, height=0.14, sides=12, buttresses=4)
 
-    # Compact kneeling armored foot-soldier (movie pawns are ~half height of major pieces!)
-    torso_profile = [
-        (0.225, 0.14),
-        (0.225, 0.21),
-        (0.215, 0.29),
-        (0.178, 0.39),
-        (0.215, 0.53),
-        (0.158, 0.62),
-        (0.120, 0.67),
-    ]
-    add_lathe_profile(
-        bm_body, torso_profile, segments=20, scale_xy=(1.02, 0.90),
-        fold_count=8, fold_amp=0.045, fold_z_min=0.16, fold_z_max=0.37,
-    )
-
-    # Kneeling armored knee-guard projecting subtly forward (-Y)
-    add_box(bm_body, (0.24, 0.12, 0.16), center=Vector((0.0, -0.17, 0.24)),
-            rot_euler=(-0.15, 0.0, 0.0), taper_top=0.82, bevel_z=0.01)
-
-    add_sculpted_head(bm_body, Vector((0.0, -0.02, 0.72)), radius=0.118, kind="sallet")
-
-    # Iconic Philosopher's Stone Kettle-Sallet Helmet (flared brim + swept rear neck guard)
-    add_lathe_profile(
-        bm_body,
-        [
-            (0.200, 0.73),
-            (0.212, 0.75),
-            (0.162, 0.78),
-            (0.142, 0.84),
-            (0.082, 0.89),
-            (0.024, 0.915),
-        ],
-        segments=18,
-        offset=Vector((0.0, 0.01, 0.0)),
-        scale_xy=(0.95, 1.12),
-    )
-    add_box(bm_body, (0.20, 0.13, 0.075), center=Vector((0.0, 0.135, 0.71)),
-            rot_euler=(0.45, 0.0, 0.0), taper_top=0.78, bevel_z=0.008)
-
+    # Kneeling lower legs & armored greaves bent back on plinth
     for side in (-1.0, 1.0):
-        add_box(bm_body, (0.125, 0.15, 0.12), center=Vector((side * 0.195, -0.01, 0.54)),
-                rot_euler=(0.0, side * 0.30, 0.0), taper_top=0.75, bevel_z=0.01)
         add_sculpted_loft(bm_body, [
-            (Vector((side * 0.185, -0.01, 0.51)), 0.064, 0.068),
-            (Vector((side * 0.175, -0.08, 0.41)), 0.052, 0.056),
+            (Vector((side * 0.11, -0.08, 0.13)), 0.068, 0.072),
+            (Vector((side * 0.12,  0.04, 0.17)), 0.062, 0.065),
+            (Vector((side * 0.10,  0.14, 0.25)), 0.068, 0.070),
         ], segs=10)
 
-    # Heater shield strapped on back (+Y)
-    add_box(bm_body, (0.24, 0.05, 0.30), center=Vector((0.0, 0.18, 0.45)),
-            rot_euler=(0.12, 0.0, 0.0), taper_top=1.18, bevel_z=0.008)
+    # Hunched forward-leaning armored torso (characteristic crouched pose!)
+    add_sculpted_loft(bm_body, [
+        (Vector((0.0,  0.04, 0.20)), 0.175, 0.145),
+        (Vector((0.0, -0.02, 0.34)), 0.185, 0.155),
+        (Vector((0.0, -0.08, 0.46)), 0.165, 0.145),
+        (Vector((0.0, -0.11, 0.54)), 0.095, 0.090),
+    ], segs=14)
 
-    body_obj = finalize_sculpted_object("pawn_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
+    # Armored shoulder pauldrons
+    for side in (-1.0, 1.0):
+        add_sculpted_loft(bm_body, [
+            (Vector((side * 0.15, -0.07, 0.45)), 0.065, 0.070),
+            (Vector((side * 0.18, -0.09, 0.38)), 0.055, 0.058),
+        ], segs=10)
+
+    # Visored face & wide-brimmed Kettle-Hat / Morion helmet tilted forward
+    add_sculpted_head(bm_body, Vector((0.0, -0.14, 0.56)), radius=0.102, kind="sallet")
+    add_lathe_profile(
+        bm_body,
+        [(0.185, 0.58), (0.195, 0.60), (0.135, 0.63), (0.105, 0.69), (0.025, 0.72)],
+        segments=16,
+        offset=Vector((0.0, -0.13, 0.0)),
+        scale_xy=(0.94, 1.12),
+    )
+
+    # HUGE Curved Ribbed Shield slung diagonally across its hunched BACK (+Y)!
+    add_curved_shield(
+        bm_body,
+        width=0.34,
+        height=0.44,
+        thickness=0.040,
+        curve_depth=0.075,
+        center=Vector((0.0, 0.09, 0.43)),
+        rot_euler=(-0.82, 0.0, math.pi),
+        ribs=5,
+    )
+
+    body_obj = finalize_sculpted_object("pawn_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=1)
 
     bm_trim = bmesh.new()
-    add_lathe_profile(bm_trim, [(0.182, 0.37), (0.190, 0.395), (0.182, 0.42)], segments=20, scale_xy=(1.03, 0.91))
-    add_box(bm_trim, (0.024, 0.21, 0.042), center=Vector((0.0, 0.01, 0.87)), taper_top=0.5)
+    add_lathe_profile(bm_trim, [(0.17, 0.31), (0.18, 0.34)], segments=14, offset=Vector((0.0, -0.02, 0.0)))
     trim_obj = finalize_sculpted_object("pawn_trim_raw", bm_trim, mats["stone_trim"], col, subsurf_levels=0, noise_amp=0.001)
 
     body = apply_and_join([body_obj, trim_obj], "pawn_body", Vector((0.0, 0.0, 0.0)))
 
-    pivot = Vector((0.0, -0.19, 0.45))
+    # Weapon: Gauntleted arms forward gripping twin crossed/forward broadswords
+    pivot = Vector((0.0, -0.20, 0.36))
     bm_wpn = bmesh.new()
     for side in (-1.0, 1.0):
-        ang_y = side * 0.54
         add_sculpted_loft(bm_wpn, [
-            (Vector((side * 0.17, -0.07, 0.41)), 0.048, 0.050),
-            (Vector((side * 0.08, -0.17, 0.39)), 0.044, 0.046),
+            (Vector((side * 0.16, -0.09, 0.37)), 0.044, 0.046),
+            (Vector((side * 0.08, -0.20, 0.34)), 0.040, 0.042),
         ], segs=8)
-        add_box(bm_wpn, (0.030, 0.030, 0.10), center=Vector((side * 0.072, -0.185, 0.35)), rot_euler=(0.08, ang_y, 0.0))
-        add_box(bm_wpn, (0.145, 0.032, 0.025), center=Vector((side * 0.044, -0.19, 0.405)), rot_euler=(0.08, ang_y, 0.0))
-        add_sword_blade(bm_wpn, length=0.42, width=0.055, thickness=0.020,
-                        base_pos=Vector((side * 0.044, -0.19, 0.415)), rot_euler=(0.08, ang_y, 0.0))
-    wpn_raw = finalize_sculpted_object("pawn_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+        ang_y = side * 0.48
+        add_box(bm_wpn, (0.028, 0.028, 0.09), center=Vector((side * 0.065, -0.21, 0.29)), rot_euler=(0.15, ang_y, 0.0))
+        add_box(bm_wpn, (0.125, 0.030, 0.024), center=Vector((side * 0.042, -0.22, 0.335)), rot_euler=(0.15, ang_y, 0.0))
+        add_sword_blade(bm_wpn, length=0.38, width=0.050, thickness=0.018,
+                        base_pos=Vector((side * 0.042, -0.22, 0.345)), rot_euler=(0.15, ang_y, 0.0))
+    wpn_raw = finalize_sculpted_object("pawn_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "pawn_weapon", pivot)
     return body, wpn
 
 
 # ---------------------------------------------------------------------------
-# 2. ROOK — Movie Battered Gothic Castle Keep (4 Bastions, Archway & Broadsword)
+# 2. ROOK — Slender Masonry Tower with Emerging Armored Warrior & Giant Kite Shield (Photo 1 & 2!)
 # ---------------------------------------------------------------------------
 
 def build_rook(mats, col):
     bm_body = bmesh.new()
-    add_gothic_pedestal(bm_body, radius=0.35, height=0.20, sides=12, buttresses=4)
+    add_gothic_pedestal(bm_body, radius=0.31, height=0.16, sides=12, buttresses=4)
 
-    # Battered ashlar castle tower core (matching movie Rook silhouette!)
+    # Tall slender tapered cylindrical masonry tower (bottom 65%)
     tower_profile = [
-        (0.280, 0.17),
-        (0.270, 0.34), (0.252, 0.352), (0.268, 0.365),
-        (0.260, 0.52), (0.242, 0.532), (0.258, 0.545),
-        (0.250, 0.70), (0.232, 0.712), (0.248, 0.725),
-        (0.242, 0.88),
-        (0.308, 0.98),
-        (0.314, 1.14),
-        (0.220, 1.14),
-        (0.220, 0.99),
+        (0.225, 0.14),
+        (0.218, 0.28), (0.204, 0.292), (0.214, 0.304),
+        (0.206, 0.42), (0.192, 0.432), (0.202, 0.444),
+        (0.194, 0.56), (0.180, 0.572), (0.190, 0.584),
+        (0.184, 0.70), (0.170, 0.712), (0.180, 0.724),
+        (0.176, 0.84),
+        (0.222, 0.89),  # Corbelled turret rim
+        (0.226, 0.96),
+        (0.170, 0.96),
     ]
-    add_lathe_profile(bm_body, tower_profile, segments=20)
+    add_lathe_profile(bm_body, tower_profile, segments=18)
 
-    # 4 Bold Corner Bastion Turret Piers + Arrow-Slit Frames (gives unmistakable Castle Keep look)
-    for i in range(4):
-        ang = i * (math.pi * 0.5) + math.pi * 0.25
-        bx = math.cos(ang) * 0.258
-        by = math.sin(ang) * 0.258
-        add_box(bm_body, (0.12, 0.12, 0.95), center=Vector((bx, by, 0.65)),
-                rot_euler=(0.0, 0.0, ang), taper_top=0.86, bevel_z=0.008)
-        # Corner turret merlon cap
-        tx = math.cos(ang) * 0.278
-        ty = math.sin(ang) * 0.278
-        add_box(bm_body, (0.135, 0.135, 0.15), center=Vector((tx, ty, 1.18)),
-                rot_euler=(0.0, 0.0, ang), taper_top=0.88, bevel_z=0.007)
+    # Vertical fluted stonework ribs along tower shaft
+    for i in range(8):
+        ang = (2.0 * math.pi * i) / 8.0
+        rx = math.cos(ang) * 0.195
+        ry = math.sin(ang) * 0.195
+        add_box(bm_body, (0.028, 0.032, 0.70), center=Vector((rx, ry, 0.50)),
+                rot_euler=(0.0, 0.0, ang), taper_top=0.80)
 
-    # 4 Cardinal Parapet Merlons between corner turrets
-    for i in range(4):
-        ang = i * (math.pi * 0.5)
-        mx = math.cos(ang) * 0.274
-        my = math.sin(ang) * 0.274
-        add_box(bm_body, (0.095, 0.072, 0.125), center=Vector((mx, my, 1.17)),
-                rot_euler=(0.0, 0.0, ang), taper_top=0.86, bevel_z=0.006)
+    # Emerging Armored Warrior rising waist-up from inside the turret rim!
+    add_sculpted_loft(bm_body, [
+        (Vector((0.0, 0.0, 0.90)), 0.145, 0.125),
+        (Vector((0.0, 0.0, 1.06)), 0.155, 0.130),
+        (Vector((0.0, 0.0, 1.18)), 0.162, 0.132),
+        (Vector((0.0, 0.0, 1.24)), 0.088, 0.085),
+    ], segs=12)
 
-    # Front Gothic Portcullis Gatehouse Relief (-Y) + Carved Bastion Shield on Left
-    add_box(bm_body, (0.18, 0.06, 0.34), center=Vector((0.0, -0.245, 0.42)),
-            taper_top=0.88, bevel_z=0.006)
-    add_box(bm_body, (0.12, 0.05, 0.14), center=Vector((0.0, -0.252, 0.61)),
-            taper_top=0.18, bevel_z=0.005)
-    # Recessed gothic lancet arrow-slit surrounds on 4 faces
-    for ang in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
-        lx = math.cos(ang) * 0.248
-        ly = math.sin(ang) * 0.248
-        add_box(bm_body, (0.045, 0.045, 0.22), center=Vector((lx, ly, 0.78)),
-                rot_euler=(0.0, 0.0, ang), bevel_z=0.004)
+    # Warrior pauldrons
+    for side in (-1.0, 1.0):
+        add_sculpted_loft(bm_body, [
+            (Vector((side * 0.15, 0.0, 1.17)), 0.068, 0.072),
+            (Vector((side * 0.19, -0.01, 1.08)), 0.056, 0.060),
+        ], segs=10)
 
-    body_obj = finalize_sculpted_object("rook_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
+    # Warrior visored Sallet/Armet Helmet
+    add_sculpted_head(bm_body, Vector((0.0, -0.02, 1.34)), radius=0.105, kind="sallet")
+    add_lathe_profile(
+        bm_body,
+        [(0.115, 1.36), (0.105, 1.42), (0.055, 1.47), (0.015, 1.49)],
+        segments=14,
+        offset=Vector((0.0, -0.01, 0.0)),
+        scale_xy=(0.92, 1.12),
+    )
 
-    # Corbel Trim Ring + Iron Portcullis Bars
+    # HUGE Curved Embossed Gothic Kite Shield carried on Left Flank (-X, -Y) overlapping tower rim!
+    add_curved_shield(
+        bm_body,
+        width=0.34,
+        height=0.52,
+        thickness=0.040,
+        curve_depth=0.075,
+        center=Vector((-0.21, -0.10, 0.96)),
+        rot_euler=(0.06, 0.0, 0.95),
+        ribs=4,
+    )
+
+    body_obj = finalize_sculpted_object("rook_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=1)
+
     bm_trim = bmesh.new()
-    add_lathe_profile(bm_trim, [(0.254, 0.90), (0.316, 0.98), (0.316, 1.01)], segments=20)
-    for gx in (-0.048, 0.0, 0.048):
-        add_box(bm_trim, (0.016, 0.025, 0.28), center=Vector((gx, -0.278, 0.42)))
-    add_box(bm_trim, (0.135, 0.025, 0.018), center=Vector((0.0, -0.278, 0.48)))
-    add_box(bm_trim, (0.135, 0.025, 0.018), center=Vector((0.0, -0.278, 0.36)))
+    add_lathe_profile(bm_trim, [(0.228, 0.90), (0.232, 0.94)], segments=18)
+    # Cross emblem embossed onto Kite Shield
+    add_box(bm_trim, (0.024, 0.036, 0.34), center=Vector((-0.26, -0.14, 0.98)), rot_euler=(0.06, 0.0, 0.95))
+    add_box(bm_trim, (0.18, 0.036, 0.030), center=Vector((-0.26, -0.14, 1.06)), rot_euler=(0.06, 0.0, 0.95))
     trim_obj = finalize_sculpted_object("rook_trim_raw", bm_trim, mats["stone_trim"], col, subsurf_levels=0, noise_amp=0.001)
 
     body = apply_and_join([body_obj, trim_obj], "rook_body", Vector((0.0, 0.0, 0.0)))
 
-    # Weapon: Heavy Stone Castle Guard Broadsword gripped by carved stone bastion arm
-    pivot = Vector((0.26, -0.10, 0.72))
+    # Weapon: Extended Right Armored Arm wielding Heavy Battle-Mace / Sword!
+    pivot = Vector((0.18, -0.02, 1.12))
     bm_wpn = bmesh.new()
     add_sculpted_loft(bm_wpn, [
-        (Vector((0.21, -0.09, 0.70)), 0.048, 0.048),
-        (Vector((0.285, -0.12, 0.69)), 0.044, 0.044),
+        (Vector((0.17, -0.01, 1.12)), 0.050, 0.050),
+        (Vector((0.28, -0.08, 1.10)), 0.042, 0.042),
     ], segs=10)
-    add_box(bm_wpn, (0.036, 0.036, 0.14), center=Vector((0.29, -0.12, 0.68)), rot_euler=(0.20, 0.0, 0.0))
-    add_box(bm_wpn, (0.18, 0.042, 0.034), center=Vector((0.29, -0.13, 0.75)), rot_euler=(0.20, 0.0, 0.0))
-    add_sword_blade(bm_wpn, length=0.62, width=0.088, thickness=0.028,
-                    base_pos=Vector((0.29, -0.13, 0.76)), rot_euler=(0.20, 0.0, 0.0))
-    wpn_raw = finalize_sculpted_object("rook_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+    add_box(bm_wpn, (0.034, 0.034, 0.14), center=Vector((0.29, -0.10, 1.08)), rot_euler=(0.25, 0.0, 0.0))
+    add_box(bm_wpn, (0.16, 0.036, 0.028), center=Vector((0.29, -0.12, 1.15)), rot_euler=(0.25, 0.0, 0.0))
+    add_sword_blade(bm_wpn, length=0.52, width=0.072, thickness=0.024,
+                    base_pos=Vector((0.29, -0.12, 1.16)), rot_euler=(0.25, 0.0, 0.0))
+    wpn_raw = finalize_sculpted_object("rook_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "rook_weapon", pivot)
     return body, wpn
 
 
 # ---------------------------------------------------------------------------
-# 3. KNIGHT — Movie Rearing Armored Warhorse + Gothic Armet-Visored Rider
+# 3. KNIGHT — Dynamic 45° Rearing Warhorse + Mounted Knight (Photo 2!)
 # ---------------------------------------------------------------------------
 
 def build_knight(mats, col):
     bm_horse = bmesh.new()
-    add_gothic_pedestal(bm_horse, radius=0.35, height=0.20, sides=12, buttresses=4)
+    add_gothic_pedestal(bm_horse, radius=0.33, height=0.16, sides=12, buttresses=4)
 
-    # Dramatic Rearing Warhorse Pose (matching Ron's iconic chess piece in Philosopher's Stone!)
+    # Dramatic 45-degree Rearing Warhorse Spine!
     horse_spine = [
-        (Vector((0.0,  0.24, 0.36)), 0.125, 0.135),  # Hindquarters lowered for rearing stance
-        (Vector((0.0,  0.14, 0.44)), 0.150, 0.160),  # Haunches
-        (Vector((0.0,  0.02, 0.49)), 0.140, 0.155),  # Saddle barrel tilted up
-        (Vector((0.0, -0.10, 0.58)), 0.148, 0.172),  # Deep armored chest reared up
-        (Vector((0.0, -0.16, 0.69)), 0.125, 0.158),  # Withers
-        (Vector((0.0, -0.20, 0.80)), 0.100, 0.138),  # Sweeping arched neck
-        (Vector((0.0, -0.23, 0.92)), 0.084, 0.120),  # Upper crest
-        (Vector((0.0, -0.26, 1.02)), 0.076, 0.100),  # Poll
-        (Vector((0.0, -0.32, 1.04)), 0.074, 0.092),  # Equine cranium
-        (Vector((0.0, -0.40, 0.96)), 0.058, 0.078),  # Foreface
-        (Vector((0.0, -0.46, 0.86)), 0.044, 0.056),  # Muzzle
-        (Vector((0.0, -0.49, 0.81)), 0.036, 0.042),  # Flared nostrils
+        (Vector((0.0,  0.24, 0.34)), 0.115, 0.125),  # Hindquarters rump
+        (Vector((0.0,  0.14, 0.44)), 0.142, 0.155),  # Muscular haunches
+        (Vector((0.0,  0.02, 0.54)), 0.132, 0.148),  # Saddle barrel pitched up 45 deg
+        (Vector((0.0, -0.09, 0.68)), 0.142, 0.168),  # Deep chest reared skyward
+        (Vector((0.0, -0.14, 0.80)), 0.118, 0.150),  # Withers
+        (Vector((0.0, -0.18, 0.93)), 0.094, 0.132),  # Arched muscular neck
+        (Vector((0.0, -0.21, 1.05)), 0.078, 0.112),  # Upper crest
+        (Vector((0.0, -0.24, 1.15)), 0.070, 0.092),  # Poll
+        (Vector((0.0, -0.31, 1.16)), 0.068, 0.088),  # Cranium / cheek
+        (Vector((0.0, -0.40, 1.06)), 0.052, 0.074),  # Nasal ridge
+        (Vector((0.0, -0.47, 0.96)), 0.040, 0.054),  # Muzzle
+        (Vector((0.0, -0.50, 0.91)), 0.032, 0.040),  # Flared nostrils
     ]
     add_sculpted_loft(bm_horse, horse_spine, segs=14)
 
+    # Swept horse ears
     for side in (-1.0, 1.0):
         add_sculpted_loft(bm_horse, [
-            (Vector((side * 0.050, -0.28, 1.06)), 0.020, 0.024),
-            (Vector((side * 0.062, -0.26, 1.15)), 0.012, 0.014),
-            (Vector((side * 0.065, -0.25, 1.19)), 0.004, 0.005),
+            (Vector((side * 0.048, -0.26, 1.18)), 0.018, 0.022),
+            (Vector((side * 0.060, -0.24, 1.27)), 0.010, 0.014),
+            (Vector((side * 0.062, -0.23, 1.31)), 0.004, 0.004),
         ], segs=8)
 
-    # Hind legs planted firmly on plinth (z=0.18) supporting rearing horse
+    # Flowing carved horse tail sweeping down to plinth
+    add_sculpted_loft(bm_horse, [
+        (Vector((0.0, 0.29, 0.38)), 0.035, 0.042),
+        (Vector((0.0, 0.34, 0.27)), 0.048, 0.055),
+        (Vector((0.0, 0.31, 0.16)), 0.022, 0.025),
+    ], segs=8)
+
+    # Planted muscular hind legs bracing on plinth (z=0.14)
     for side in (-1.0, 1.0):
         add_sculpted_loft(bm_horse, [
-            (Vector((side * 0.115, 0.17, 0.40)), 0.060, 0.068),
-            (Vector((side * 0.120, 0.21, 0.28)), 0.042, 0.048),
-            (Vector((side * 0.120, 0.19, 0.17)), 0.040, 0.042),
+            (Vector((side * 0.11, 0.16, 0.42)), 0.060, 0.070),
+            (Vector((side * 0.115, 0.22, 0.27)), 0.040, 0.046),
+            (Vector((side * 0.115, 0.19, 0.14)), 0.038, 0.042),
         ], segs=10)
-        # Both front legs REARED UP off the ground dynamically!
+        # Reared front legs tucked dynamically high in mid-air!
         add_sculpted_loft(bm_horse, [
-            (Vector((side * 0.11, -0.14, 0.55)), 0.055, 0.060),
-            (Vector((side * 0.125, -0.28, 0.51)), 0.038, 0.042),
-            (Vector((side * 0.120, -0.34, 0.39)), 0.036, 0.040),
+            (Vector((side * 0.10, -0.10, 0.68)), 0.054, 0.058),
+            (Vector((side * 0.11, -0.28, 0.65)), 0.036, 0.040),
+            (Vector((side * 0.11, -0.34, 0.50)), 0.034, 0.038),
         ], segs=10)
 
-    horse_obj = finalize_sculpted_object("knight_horse_raw", bm_horse, mats["stone_body"], col, subsurf_levels=1)
+    # Ribbed saddle cloth & mounted Armored Knight Rider leaning dynamically
+    add_sculpted_loft(bm_horse, [
+        (Vector((0.0, 0.08, 0.60)), 0.115, 0.095),
+        (Vector((0.0, 0.07, 0.76)), 0.125, 0.100),
+        (Vector((0.0, 0.05, 0.90)), 0.132, 0.102),
+        (Vector((0.0, 0.05, 0.97)), 0.075, 0.072),
+    ], segs=12)
+    add_sculpted_head(bm_horse, Vector((0.0, 0.03, 1.07)), radius=0.104, kind="armet")
 
-    # Mounted Armored Knight Rider with Gothic Armet Helmet & Heater Shield
-    bm_rider = bmesh.new()
-    add_lathe_profile(
-        bm_rider,
-        [(0.185, 0.17), (0.182, 0.30), (0.170, 0.42)],
-        segments=20,
-        offset=Vector((0.0, 0.05, 0.0)),
-        scale_xy=(0.94, 1.44),
-        fold_count=10, fold_amp=0.050, fold_z_min=0.17, fold_z_max=0.38,
+    for side in (-1.0, 1.0):
+        add_sculpted_loft(bm_horse, [
+            (Vector((side * 0.13, 0.05, 0.89)), 0.058, 0.062),
+            (Vector((side * 0.16, 0.04, 0.81)), 0.048, 0.052),
+        ], segs=8)
+        add_sculpted_loft(bm_horse, [
+            (Vector((side * 0.12, 0.06, 0.62)), 0.050, 0.055),
+            (Vector((side * 0.15, 0.02, 0.48)), 0.040, 0.044),
+            (Vector((side * 0.15, -0.02, 0.35)), 0.034, 0.038),
+        ], segs=8)
+
+    # Left arm gripping sculpted stone reins toward horse neck + heater shield
+    add_sculpted_loft(bm_horse, [
+        (Vector((-0.15, 0.03, 0.86)), 0.042, 0.044),
+        (Vector((-0.14, -0.12, 0.84)), 0.036, 0.038),
+    ], segs=8)
+    add_curved_shield(
+        bm_horse,
+        width=0.22,
+        height=0.32,
+        thickness=0.032,
+        curve_depth=0.045,
+        center=Vector((-0.19, 0.01, 0.75)),
+        rot_euler=(0.12, 0.0, 1.35),
+        ribs=3,
     )
-    add_sculpted_loft(bm_rider, [
-        (Vector((0.0, 0.06, 0.54)), 0.120, 0.098),
-        (Vector((0.0, 0.05, 0.70)), 0.132, 0.104),
-        (Vector((0.0, 0.04, 0.85)), 0.140, 0.106),
-        (Vector((0.0, 0.04, 0.92)), 0.078, 0.074),
-    ], segs=14)
-    add_sculpted_head(bm_rider, Vector((0.0, 0.03, 1.02)), radius=0.112, kind="armet")
 
-    for side in (-1.0, 1.0):
-        add_box(bm_rider, (0.10, 0.13, 0.12), center=Vector((side * 0.15, 0.04, 0.84)),
-                rot_euler=(0.0, side * 0.25, 0.0), taper_top=0.78, bevel_z=0.008)
-        add_sculpted_loft(bm_rider, [
-            (Vector((side * 0.13, 0.05, 0.56)), 0.052, 0.058),
-            (Vector((side * 0.165, 0.02, 0.42)), 0.042, 0.046),
-            (Vector((side * 0.165, -0.01, 0.28)), 0.038, 0.042),
-        ], segs=10)
+    horse_obj = finalize_sculpted_object("knight_body_raw", bm_horse, mats["stone_body"], col, subsurf_levels=1)
 
-    add_box(bm_rider, (0.045, 0.21, 0.30), center=Vector((-0.20, 0.00, 0.70)),
-            rot_euler=(0.08, 0.0, 0.15), taper_top=1.15, bevel_z=0.008)
-    rider_obj = finalize_sculpted_object("knight_rider_raw", bm_rider, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
-
-    # Steel Horse Barding: Segmented Chanfron + Crinet Neck Plates + Peytral Chest Armor
     bm_trim = bmesh.new()
-    add_box(bm_trim, (0.076, 0.044, 0.22), center=Vector((0.0, -0.39, 0.97)),
-            rot_euler=(0.68, 0.0, 0.0), taper_top=0.72, bevel_z=0.005)
-    add_box(bm_trim, (0.24, 0.08, 0.16), center=Vector((0.0, -0.22, 0.62)),
-            rot_euler=(-0.38, 0.0, 0.0), taper_top=0.82, bevel_z=0.008)
+    # Steel chanfron & peytral armor plates
+    add_box(bm_trim, (0.072, 0.040, 0.22), center=Vector((0.0, -0.39, 1.08)),
+            rot_euler=(0.68, 0.0, 0.0), taper_top=0.72)
+    add_box(bm_trim, (0.21, 0.07, 0.14), center=Vector((0.0, -0.18, 0.72)),
+            rot_euler=(-0.42, 0.0, 0.0), taper_top=0.82)
     for i in range(5):
         t = i / 4.0
-        add_box(bm_trim, (0.044, 0.095, 0.076), center=Vector((0.0, -0.14 - t * 0.09, 0.70 + t * 0.30)),
+        add_box(bm_trim, (0.040, 0.088, 0.072), center=Vector((0.0, -0.12 - t * 0.09, 0.82 + t * 0.30)),
                 rot_euler=(-0.36, 0.0, 0.0), taper_top=0.4)
-    add_box(bm_trim, (0.020, 0.024, 0.12), center=Vector((0.0, -0.09, 1.02)))
-    add_box(bm_trim, (0.095, 0.024, 0.020), center=Vector((0.0, -0.09, 1.03)))
     trim_obj = finalize_sculpted_object("knight_trim_raw", bm_trim, mats["stone_trim"], col, subsurf_levels=0, noise_amp=0.001)
 
-    body = apply_and_join([horse_obj, rider_obj, trim_obj], "knight_body", Vector((0.0, 0.0, 0.0)))
+    body = apply_and_join([horse_obj, trim_obj], "knight_body", Vector((0.0, 0.0, 0.0)))
 
-    pivot = Vector((0.18, 0.03, 0.82))
+    pivot = Vector((0.17, 0.03, 0.88))
     bm_wpn = bmesh.new()
     add_sculpted_loft(bm_wpn, [
-        (Vector((0.16, 0.02, 0.81)), 0.046, 0.046),
-        (Vector((0.20, -0.10, 0.79)), 0.042, 0.042),
-    ], segs=10)
-    add_box(bm_wpn, (0.16, 0.038, 0.030), center=Vector((0.21, -0.15, 0.83)), rot_euler=(0.40, 0.0, 0.0))
-    add_sword_blade(bm_wpn, length=0.66, width=0.070, thickness=0.024,
-                    base_pos=Vector((0.21, -0.15, 0.84)), rot_euler=(0.40, 0.0, 0.0))
-    wpn_raw = finalize_sculpted_object("knight_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+        (Vector((0.16, 0.02, 0.87)), 0.044, 0.044),
+        (Vector((0.20, -0.09, 0.85)), 0.040, 0.040),
+    ], segs=8)
+    add_box(bm_wpn, (0.15, 0.034, 0.028), center=Vector((0.21, -0.13, 0.89)), rot_euler=(0.38, 0.0, 0.0))
+    add_sword_blade(bm_wpn, length=0.62, width=0.066, thickness=0.022,
+                    base_pos=Vector((0.21, -0.13, 0.90)), rot_euler=(0.38, 0.0, 0.0))
+    wpn_raw = finalize_sculpted_object("knight_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "knight_weapon", pivot)
     return body, wpn
 
 
 # ---------------------------------------------------------------------------
-# 4. BISHOP — Movie Gothic Cleric in Sharp Split Mitre & Upright Sword
+# 4. BISHOP — Tall Slender Cleric with Arched Crook Crosier & Mitre (Photo 2!)
 # ---------------------------------------------------------------------------
 
 def build_bishop(mats, col):
     bm_body = bmesh.new()
-    add_gothic_pedestal(bm_body, radius=0.33, height=0.20, sides=12, buttresses=4)
+    add_gothic_pedestal(bm_body, radius=0.31, height=0.16, sides=16, buttresses=4)
 
+    # Slender vertical 14-fold clerical vestments (not squat/fat!)
     robe_profile = [
-        (0.252, 0.17),
-        (0.250, 0.24),
-        (0.222, 0.48),
-        (0.188, 0.72),
-        (0.222, 0.86),
-        (0.145, 0.97),
-        (0.112, 1.04),
+        (0.228, 0.14),
+        (0.224, 0.22),
+        (0.202, 0.50),
+        (0.175, 0.78),
+        (0.198, 0.94),
+        (0.142, 1.05),
+        (0.105, 1.12),
     ]
     add_lathe_profile(
-        bm_body, robe_profile, segments=24, scale_xy=(1.0, 0.88),
-        fold_count=12, fold_amp=0.055, fold_z_min=0.19, fold_z_max=0.78,
+        bm_body, robe_profile, segments=24, scale_xy=(1.0, 0.86),
+        fold_count=14, fold_amp=0.060, fold_z_min=0.16, fold_z_max=0.88,
     )
 
-    add_box(bm_body, (0.10, 0.044, 0.56), center=Vector((0.0, -0.180, 0.54)), taper_top=0.74, bevel_z=0.005)
-    add_sculpted_loft(bm_body, [
-        (Vector((-0.18, -0.02, 0.83)), 0.048, 0.048),
-        (Vector((-0.15, -0.15, 0.78)), 0.042, 0.042),
-    ], segs=10)
-    add_box(bm_body, (0.13, 0.085, 0.175), center=Vector((-0.12, -0.175, 0.80)),
-            rot_euler=(0.24, -0.22, 0.28), bevel_z=0.006)
+    # Central sculpted stole & gothic shoulder collar
+    add_box(bm_body, (0.095, 0.042, 0.68), center=Vector((0.0, -0.165, 0.56)), taper_top=0.76)
+    add_sculpted_head(bm_body, Vector((0.0, -0.01, 1.21)), radius=0.108, kind="bishop")
 
-    add_sculpted_head(bm_body, Vector((0.0, -0.01, 1.11)), radius=0.118, kind="bishop")
-
-    # Sharp Gothic Cloven Mitre (chiseled angular triangular peaks, NOT rounded ovals!)
-    add_lathe_profile(bm_body, [(0.124, 1.14), (0.135, 1.21)], segments=20, scale_xy=(0.94, 0.98),
+    # Tall pointed Cloven Mitre
+    add_lathe_profile(bm_body, [(0.112, 1.24), (0.122, 1.31)], segments=16, scale_xy=(0.94, 0.98),
                       offset=Vector((0.0, -0.01, 0.0)))
-    add_box(bm_body, (0.21, 0.095, 0.26), center=Vector((0.0, -0.068, 1.33)),
-            rot_euler=(-0.06, 0.0, 0.0), taper_top=0.10, bevel_z=0.006)
-    add_box(bm_body, (0.21, 0.095, 0.25), center=Vector((0.0, 0.048, 1.325)),
-            rot_euler=(0.06, 0.0, 0.0), taper_top=0.10, bevel_z=0.006)
+    add_box(bm_body, (0.185, 0.088, 0.25), center=Vector((0.0, -0.062, 1.43)),
+            rot_euler=(-0.05, 0.0, 0.0), taper_top=0.10)
+    add_box(bm_body, (0.185, 0.088, 0.24), center=Vector((0.0, 0.044, 1.425)),
+            rot_euler=(0.05, 0.0, 0.0), taper_top=0.10)
 
-    body_obj = finalize_sculpted_object("bishop_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
+    # Left arm holding tall arched Shepherd's Crook Crosier (-X)
+    add_sculpted_loft(bm_body, [
+        (Vector((-0.17, -0.01, 0.92)), 0.046, 0.048),
+        (Vector((-0.22, -0.08, 0.84)), 0.040, 0.042),
+        (Vector((-0.20, -0.12, 0.94)), 0.038, 0.040),
+    ], segs=10)
+    # Crosier shaft + sweeping crook arch above head!
+    add_box(bm_body, (0.028, 0.028, 1.24), center=Vector((-0.21, -0.12, 0.78)))
+    crook_pts = []
+    for k in range(13):
+        ang = -0.2 + k * 0.42
+        r_sp = 0.095 - k * 0.0055
+        cx = -0.21 + (1.0 - math.cos(ang)) * r_sp * 0.95
+        cz = 1.40 + math.sin(ang) * r_sp * 1.15
+        crook_pts.append((Vector((cx, -0.12, cz)), 0.018 - k * 0.0007, 0.018 - k * 0.0007))
+    add_sculpted_loft(bm_body, crook_pts, segs=8)
+
+    body_obj = finalize_sculpted_object("bishop_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=1)
 
     bm_trim = bmesh.new()
-    add_lathe_profile(bm_trim, [(0.132, 1.16), (0.140, 1.19), (0.134, 1.22)], segments=20,
+    add_lathe_profile(bm_trim, [(0.120, 1.26), (0.128, 1.29), (0.122, 1.32)], segments=16,
                       scale_xy=(0.96, 1.00), offset=Vector((0.0, -0.01, 0.0)))
-    add_box(bm_trim, (0.024, 0.024, 0.16), center=Vector((0.0, -0.108, 1.31)), rot_euler=(-0.18, 0.0, 0.0))
-    add_box(bm_trim, (0.088, 0.024, 0.024), center=Vector((0.0, -0.112, 1.34)), rot_euler=(-0.18, 0.0, 0.0))
+    add_box(bm_trim, (0.022, 0.022, 0.15), center=Vector((0.0, -0.10, 1.41)), rot_euler=(-0.18, 0.0, 0.0))
+    add_box(bm_trim, (0.080, 0.022, 0.022), center=Vector((0.0, -0.104, 1.44)), rot_euler=(-0.18, 0.0, 0.0))
     trim_obj = finalize_sculpted_object("bishop_trim_raw", bm_trim, mats["gold_crown"], col, subsurf_levels=0, noise_amp=0.0008)
 
     body = apply_and_join([body_obj, trim_obj], "bishop_body", Vector((0.0, 0.0, 0.0)))
 
-    # Weapon: Slender Crusader Arming Sword & Pastoral Staff held upright on right
-    pivot = Vector((0.20, -0.10, 0.80))
+    # Weapon: Right arm wielding upright Slender Crusader Sword
+    pivot = Vector((0.18, -0.08, 0.90))
     bm_wpn = bmesh.new()
     add_sculpted_loft(bm_wpn, [
-        (Vector((0.18, -0.02, 0.82)), 0.046, 0.046),
-        (Vector((0.20, -0.12, 0.80)), 0.042, 0.042),
-    ], segs=10)
-    add_box(bm_wpn, (0.032, 0.032, 0.14), center=Vector((0.21, -0.14, 0.76)))
-    add_box(bm_wpn, (0.16, 0.034, 0.026), center=Vector((0.21, -0.14, 0.83)))
-    add_sword_blade(bm_wpn, length=0.72, width=0.062, thickness=0.022,
-                    base_pos=Vector((0.21, -0.14, 0.84)), rot_euler=(0.06, 0.0, 0.0))
-    wpn_raw = finalize_sculpted_object("bishop_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+        (Vector((0.17, -0.01, 0.92)), 0.046, 0.046),
+        (Vector((0.20, -0.10, 0.90)), 0.040, 0.040),
+    ], segs=8)
+    add_box(bm_wpn, (0.030, 0.030, 0.13), center=Vector((0.21, -0.12, 0.86)))
+    add_box(bm_wpn, (0.15, 0.032, 0.026), center=Vector((0.21, -0.12, 0.92)))
+    add_sword_blade(bm_wpn, length=0.68, width=0.058, thickness=0.020,
+                    base_pos=Vector((0.21, -0.12, 0.93)), rot_euler=(0.06, 0.0, 0.0))
+    wpn_raw = finalize_sculpted_object("bishop_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "bishop_weapon", pivot)
     return body, wpn
 
 
 # ---------------------------------------------------------------------------
-# 5. QUEEN — Movie Enthroned Sovereign (Gothic Throne, Lewis Pose, Broadsword)
+# 5. QUEEN — Slender Standing Sovereign with Flared Gothic Collar (Photo 2!)
 # ---------------------------------------------------------------------------
 
 def build_queen(mats, col):
     bm_body = bmesh.new()
-    add_gothic_pedestal(bm_body, radius=0.37, height=0.21, sides=16, buttresses=4)
+    add_gothic_pedestal(bm_body, radius=0.33, height=0.17, sides=16, buttresses=4)
 
-    # Carved Pointed-Arch Gothic Throne behind Queen
-    add_gothic_arch_throne(bm_body, width=0.46, depth=0.36, height=1.18, base_z=0.18, has_armrests=True)
-
-    # Seated Sovereign Gown (14 crisp pleats seated firmly onto plinth)
+    # Tall slender hourglass royal gown with crisp 16 vertical folds
     queen_profile = [
-        (0.280, 0.18),
-        (0.275, 0.26),
-        (0.245, 0.52),
-        (0.178, 0.82),
-        (0.212, 1.00),
-        (0.140, 1.12),
+        (0.238, 0.15),
+        (0.234, 0.24),
+        (0.205, 0.56),
+        (0.145, 0.88),  # Slender corseted waist
+        (0.178, 1.06),  # Regal shoulders
+        (0.118, 1.17),
     ]
     add_lathe_profile(
-        bm_body, queen_profile, segments=28, scale_xy=(1.0, 0.90),
-        fold_count=14, fold_amp=0.056, fold_z_min=0.20, fold_z_max=0.86,
+        bm_body, queen_profile, segments=24, scale_xy=(1.0, 0.88),
+        fold_count=16, fold_amp=0.062, fold_z_min=0.17, fold_z_max=0.92,
     )
 
-    add_sculpted_head(bm_body, Vector((0.0, -0.02, 1.24)), radius=0.120, kind="queen")
+    # Dramatic Flared High Gothic Collar behind neck (+Y) & cascading cape (exact Photo 2 #2!)
+    add_box(bm_body, (0.34, 0.055, 0.28), center=Vector((0.0, 0.13, 1.22)),
+            rot_euler=(-0.22, 0.0, 0.0), taper_top=1.35)
+    add_box(bm_body, (0.32, 0.075, 0.98), center=Vector((0.0, 0.18, 0.66)), taper_top=0.82)
 
-    # Medieval Wimple Veil & High Collar
+    add_sculpted_head(bm_body, Vector((0.0, -0.02, 1.29)), radius=0.106, kind="queen")
+    # Veiled hair framing sides of face
     add_sculpted_loft(bm_body, [
-        (Vector((0.0, 0.02, 1.00)), 0.165, 0.124),
-        (Vector((0.0, 0.03, 1.19)), 0.142, 0.118),
-        (Vector((0.0, 0.03, 1.31)), 0.116, 0.104),
-    ], segs=16)
+        (Vector((0.0, 0.01, 1.15)), 0.135, 0.105),
+        (Vector((0.0, 0.02, 1.28)), 0.122, 0.102),
+        (Vector((0.0, 0.02, 1.38)), 0.102, 0.092),
+    ], segs=14)
 
-    # Iconic Isle-of-Lewis Queen Cheek-Hand Pose with sculpted folded Gothic sleeve cuff
-    add_box(bm_body, (0.11, 0.14, 0.12), center=Vector((-0.19, -0.02, 0.98)),
-            rot_euler=(0.0, -0.22, 0.0), taper_top=0.78, bevel_z=0.008)
+    # Left arm folded gracefully across waist/cloak
     add_sculpted_loft(bm_body, [
-        (Vector((-0.20, -0.02, 0.94)), 0.054, 0.056),
-        (Vector((-0.22, -0.10, 0.82)), 0.050, 0.052),
-        (Vector((-0.17, -0.12, 1.03)), 0.040, 0.042),
-        (Vector((-0.10, -0.09, 1.20)), 0.036, 0.040),
+        (Vector((-0.17, -0.01, 1.04)), 0.044, 0.046),
+        (Vector((-0.19, -0.09, 0.88)), 0.040, 0.042),
+        (Vector((-0.04, -0.15, 0.90)), 0.036, 0.038),
     ], segs=10)
 
-    body_obj = finalize_sculpted_object("queen_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
+    body_obj = finalize_sculpted_object("queen_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=1)
 
-    # 8-Spire Gothic Coronet fitted snugly on wimple crown
     bm_crown = bmesh.new()
-    add_lathe_profile(bm_crown, [(0.112, 1.30), (0.124, 1.36), (0.116, 1.39)], segments=20,
+    add_lathe_profile(bm_crown, [(0.102, 1.35), (0.114, 1.41), (0.106, 1.44)], segments=18,
                       scale_xy=(0.94, 1.02), offset=Vector((0.0, -0.01, 0.0)))
     for i in range(8):
         ang = (2.0 * math.pi * i) / 8.0
-        cx = math.cos(ang) * 0.112
-        cy = math.sin(ang) * 0.115 - 0.01
-        spire_h = 0.135 if i % 2 == 0 else 0.082
-        add_box(bm_crown, (0.024, 0.020, spire_h), center=Vector((cx, cy, 1.37 + spire_h * 0.45)),
-                rot_euler=(0.0, 0.0, ang), taper_top=0.16)
+        cx = math.cos(ang) * 0.104
+        cy = math.sin(ang) * 0.106 - 0.01
+        sh = 0.125 if i % 2 == 0 else 0.075
+        add_box(bm_crown, (0.022, 0.018, sh), center=Vector((cx, cy, 1.42 + sh * 0.45)),
+                rot_euler=(0.0, 0.0, ang), taper_top=0.15)
     crown_obj = finalize_sculpted_object("queen_crown_raw", bm_crown, mats["gold_crown"], col, subsurf_levels=0, noise_amp=0.0005)
 
     body = apply_and_join([body_obj, crown_obj], "queen_body", Vector((0.0, 0.0, 0.0)))
 
-    # Movie-Accurate Weapon: Heavy Stone Broadsword wielded by the White Queen (smashes Ron's Knight!)
-    pivot = Vector((0.23, -0.10, 0.94))
+    # Weapon: Right arm wielding tall Royal Broadsword
+    pivot = Vector((0.18, -0.05, 1.02))
     bm_wpn = bmesh.new()
     add_sculpted_loft(bm_wpn, [
-        (Vector((0.19, -0.01, 0.96)), 0.052, 0.052),
-        (Vector((0.24, -0.12, 0.93)), 0.045, 0.045),
-    ], segs=10)
-    add_box(bm_wpn, (0.036, 0.036, 0.16), center=Vector((0.245, -0.15, 0.88)), rot_euler=(0.14, 0.0, 0.0))
-    add_box(bm_wpn, (0.20, 0.040, 0.032), center=Vector((0.245, -0.16, 0.96)), rot_euler=(0.14, 0.0, 0.0))
-    add_sword_blade(bm_wpn, length=0.72, width=0.082, thickness=0.028,
-                    base_pos=Vector((0.245, -0.16, 0.97)), rot_euler=(0.14, 0.0, 0.0))
-    wpn_raw = finalize_sculpted_object("queen_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+        (Vector((0.17, -0.01, 1.04)), 0.046, 0.046),
+        (Vector((0.20, -0.12, 0.96)), 0.040, 0.040),
+    ], segs=8)
+    add_box(bm_wpn, (0.032, 0.032, 0.15), center=Vector((0.21, -0.14, 0.92)), rot_euler=(0.12, 0.0, 0.0))
+    add_box(bm_wpn, (0.18, 0.036, 0.030), center=Vector((0.21, -0.15, 0.99)), rot_euler=(0.12, 0.0, 0.0))
+    add_sword_blade(bm_wpn, length=0.72, width=0.076, thickness=0.025,
+                    base_pos=Vector((0.21, -0.15, 1.00)), rot_euler=(0.12, 0.0, 0.0))
+    wpn_raw = finalize_sculpted_object("queen_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "queen_weapon", pivot)
     return body, wpn
 
 
 # ---------------------------------------------------------------------------
-# 6. KING — Movie Enthroned Monarch (High Throne, Beard, Point-Down Greatsword)
+# 6. KING — Broad-Shouldered Armored Monarch + Cape + Point-Down Sword (Photo 2!)
 # ---------------------------------------------------------------------------
 
 def build_king(mats, col):
     bm_body = bmesh.new()
-    add_gothic_pedestal(bm_body, radius=0.39, height=0.22, sides=16, buttresses=4)
+    add_gothic_pedestal(bm_body, radius=0.35, height=0.18, sides=16, buttresses=4)
 
-    # Tallest Pointed-Arch Royal Gothic Throne behind Monarch
-    add_gothic_arch_throne(bm_body, width=0.52, depth=0.40, height=1.36, base_z=0.19, has_armrests=True)
-
+    # Tall standing armored monarch body with vertical tunic folds & ribbed cuirass
     king_profile = [
-        (0.300, 0.19),
-        (0.295, 0.27),
-        (0.272, 0.56),
-        (0.240, 0.86),
-        (0.270, 1.08),
-        (0.165, 1.21),
+        (0.255, 0.16),
+        (0.250, 0.26),
+        (0.228, 0.62),
+        (0.200, 0.92),
+        (0.242, 1.14),
+        (0.145, 1.26),
     ]
     add_lathe_profile(
-        bm_body, king_profile, segments=28, scale_xy=(1.04, 0.92),
-        fold_count=12, fold_amp=0.052, fold_z_min=0.21, fold_z_max=0.92,
+        bm_body, king_profile, segments=24, scale_xy=(1.04, 0.88),
+        fold_count=12, fold_amp=0.052, fold_z_min=0.18, fold_z_max=0.90,
     )
 
+    # Heavy Royal Mantle Cape cascading down back (+Y) & wide shoulder mantle
+    add_box(bm_body, (0.42, 0.09, 1.12), center=Vector((0.0, 0.19, 0.72)), taper_top=0.84)
     for side in (-1.0, 1.0):
-        add_box(bm_body, (0.14, 0.18, 0.15), center=Vector((side * 0.245, -0.01, 1.07)),
-                rot_euler=(0.0, side * 0.24, 0.0), taper_top=0.78, bevel_z=0.010)
         add_sculpted_loft(bm_body, [
-            (Vector((side * 0.235, 0.00, 1.05)), 0.072, 0.078),
-            (Vector((side * 0.215, -0.12, 0.97)), 0.060, 0.064),
-            (Vector((side * 0.078, -0.23, 0.98)), 0.050, 0.054),
+            (Vector((side * 0.21, 0.00, 1.14)), 0.078, 0.088),
+            (Vector((side * 0.24, -0.02, 1.05)), 0.068, 0.074),
         ], segs=10)
 
-    add_sculpted_head(bm_body, Vector((0.0, -0.02, 1.34)), radius=0.144, kind="king")
+    # Ribbed chest plate & clasped gauntleted arms gripping greatsword hilt in front!
+    for side in (-1.0, 1.0):
+        add_sculpted_loft(bm_body, [
+            (Vector((side * 0.22, 0.00, 1.08)), 0.062, 0.068),
+            (Vector((side * 0.20, -0.12, 0.96)), 0.052, 0.056),
+            (Vector((side * 0.065, -0.22, 0.98)), 0.044, 0.048),
+        ], segs=10)
 
-    body_obj = finalize_sculpted_object("king_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=0, bevel_width=0.003)
+    # Curved Royal Shield carried at left flank (-X) like Photo 2 #3
+    add_curved_shield(
+        bm_body,
+        width=0.28,
+        height=0.58,
+        thickness=0.036,
+        curve_depth=0.055,
+        center=Vector((-0.24, 0.02, 0.74)),
+        rot_euler=(0.04, 0.0, 1.45),
+        ribs=4,
+    )
+
+    add_sculpted_head(bm_body, Vector((0.0, -0.02, 1.38)), radius=0.128, kind="king")
+
+    body_obj = finalize_sculpted_object("king_body_raw", bm_body, mats["stone_body"], col, subsurf_levels=1)
 
     bm_crown = bmesh.new()
-    add_lathe_profile(bm_crown, [(0.130, 1.42), (0.148, 1.49), (0.138, 1.53)], segments=20,
+    add_lathe_profile(bm_crown, [(0.118, 1.46), (0.135, 1.53), (0.125, 1.56)], segments=18,
                       scale_xy=(0.94, 1.02), offset=Vector((0.0, -0.02, 0.0)))
-    add_box(bm_crown, (0.28, 0.040, 0.085), center=Vector((0.0, -0.02, 1.56)), taper_top=0.74, bevel_z=0.005)
-    add_box(bm_crown, (0.040, 0.28, 0.085), center=Vector((0.0, -0.02, 1.56)), taper_top=0.74, bevel_z=0.005)
-    add_box(bm_crown, (0.042, 0.042, 0.18), center=Vector((0.0, -0.02, 1.66)))
-    add_box(bm_crown, (0.142, 0.042, 0.042), center=Vector((0.0, -0.02, 1.69)))
+    add_box(bm_crown, (0.25, 0.036, 0.080), center=Vector((0.0, -0.02, 1.59)), taper_top=0.74)
+    add_box(bm_crown, (0.036, 0.25, 0.080), center=Vector((0.0, -0.02, 1.59)), taper_top=0.74)
+    add_box(bm_crown, (0.038, 0.038, 0.16), center=Vector((0.0, -0.02, 1.68)))
+    add_box(bm_crown, (0.128, 0.038, 0.038), center=Vector((0.0, -0.02, 1.71)))
     crown_obj = finalize_sculpted_object("king_crown_raw", bm_crown, mats["gold_crown"], col, subsurf_levels=0, noise_amp=0.0005)
 
     body = apply_and_join([body_obj, crown_obj], "king_body", Vector((0.0, 0.0, 0.0)))
 
-    pivot = Vector((0.0, -0.26, 0.99))
+    # Weapon: Colossal Point-Down Royal Greatsword in front of chest (drops on Checkmate!)
+    pivot = Vector((0.0, -0.25, 0.99))
     bm_wpn = bmesh.new()
-    add_lathe_profile(bm_wpn, [(0.01, 1.17), (0.052, 1.21), (0.01, 1.25)], segments=10,
-                      offset=Vector((0.0, -0.26, 0.0)))
-    add_box(bm_wpn, (0.042, 0.042, 0.19), center=Vector((0.0, -0.26, 1.09)))
-    add_box(bm_wpn, (0.31, 0.052, 0.044), center=Vector((0.0, -0.26, 0.99)), taper_top=0.84, bevel_z=0.004)
-    add_sword_blade(bm_wpn, length=0.75, width=0.098, thickness=0.032,
-                    base_pos=Vector((0.0, -0.26, 0.98)), rot_euler=(math.pi, 0.0, 0.0))
-    wpn_raw = finalize_sculpted_object("king_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008, bevel_width=0.002)
+    add_lathe_profile(bm_wpn, [(0.01, 1.17), (0.048, 1.21), (0.01, 1.25)], segments=10,
+                      offset=Vector((0.0, -0.25, 0.0)))
+    add_box(bm_wpn, (0.038, 0.038, 0.19), center=Vector((0.0, -0.25, 1.09)))
+    add_box(bm_wpn, (0.29, 0.048, 0.040), center=Vector((0.0, -0.25, 0.99)), taper_top=0.84)
+    add_sword_blade(bm_wpn, length=0.78, width=0.090, thickness=0.030,
+                    base_pos=Vector((0.0, -0.25, 0.98)), rot_euler=(math.pi, 0.0, 0.0))
+    wpn_raw = finalize_sculpted_object("king_wpn_raw", bm_wpn, mats["weapon_steel"], col, subsurf_levels=0, noise_amp=0.0008)
     wpn = apply_and_join([wpn_raw], "king_weapon", pivot)
     return body, wpn
 
@@ -1184,7 +1232,7 @@ def main():
             export_normals=True,
             export_vertex_color='ACTIVE',
         )
-        print(f"[Blender V3] Exported {ind_path}")
+        print(f"[Blender V4] Exported {ind_path}")
 
     bpy.ops.object.select_all(action='DESELECT')
     for root in archetypes.values():
@@ -1202,14 +1250,14 @@ def main():
         export_normals=True,
         export_vertex_color='ACTIVE',
     )
-    print(f"[Blender V3] Exported combined set {combined_glb}")
+    print(f"[Blender V4] Exported combined set {combined_glb}")
 
     archetype_col.hide_viewport = True
     archetype_col.hide_render = True
     build_dungeon_showcase_scene(archetypes, mats)
 
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
-    print(f"[Blender V3] Saved master Blender scene {BLEND_OUT}")
+    print(f"[Blender V4] Saved master Blender scene {BLEND_OUT}")
 
 
 if __name__ == "__main__":

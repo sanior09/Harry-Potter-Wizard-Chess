@@ -33,7 +33,7 @@
 
 ## 🗿 โมเดล 3D ปั้นจาก Blender 4.2 LTS
 
-ทุกตัวหมากถูกเขียนสคริปต์ปั้นด้วย `bmesh` ใน [blender/generate_wizard_chess.py](blender/generate_wizard_chess.py) โดยถอดแบบจากพร็อพหมากรุกยักษ์ใน *แฮร์รี่ พอตเตอร์ กับศิลาอาถรรพ์* (ศิลปะ *Isle of Lewis* & *Gothic Armor*) พร้อมฝังเงาร่องหิน (`COLOR_0` Cavity Shading) และแยกโครงสร้าง `<type>_body` กับ `<type>_weapon` สำหรับแอนิเมชันเงื้ออาวุธฟาดใน Three.js
+ทุกตัวหมากถูกเขียนสคริปต์ปั้นด้วย `bmesh` + `SUBSURF` และ `crease_edge` ใน [blender/generate_wizard_chess.py](blender/generate_wizard_chess.py) โดยถอดแบบ V4 ตามพร็อพภาพถ่ายจริงของหมากรุกยักษ์ *แฮร์รี่ พอตเตอร์ กับศิลาอาถรรพ์* (Noble Collection / *Isle of Lewis* & *Gothic Armor*) พร้อมฝังเงาร่องหิน (`COLOR_0` Cavity Shading) และแยกโครงสร้าง `<type>_body` กับ `<type>_weapon` สำหรับแอนิเมชันเงื้ออาวุธฟาดใน Three.js
 
 <div align="center">
   <img src="docs/images/blender-chessmen-lineup.png" alt="6 Sculpted Wizard Chess Archetypes from Blender 4.2" width="100%" />
@@ -41,12 +41,12 @@
 
 | ตัวหมาก | ลักษณะที่ปั้นและอาวุธประจำตัว | ไฟล์โมเดล `.glb` |
 | :--- | :--- | :--- |
-| **King (องค์ราชา)** | ประทับบนบัลลังก์หลวงทรงสูง มงกุฎโค้งไขว้ เคราแกะสลัก กุมดาบใหญ่ปักลงพื้นหน้าอก (ทิ้งดาบเมื่อถูกรุกฆาต) | [`king.glb`](public/models/king.glb) |
-| **Queen (องค์ราชินี)** | ประทับบนบัลลังก์โกธิคยอดแหลม มือซ้ายยกแตะแก้มแบบ *Isle of Lewis* พร้อมดาบใหญ่ยาว (Broadsword) | [`queen.glb`](public/models/queen.glb) |
-| **Bishop (บิชอป)** | นักบวชเกราะศิลา สวมหมวก Mitre แยก 2 ยอดทรงเหลี่ยม ถือคัมภีร์และดาบ Arming Sword ตั้งตรง | [`bishop.glb`](public/models/bishop.glb) |
-| **Knight (อัศวินม้าศึก)** | ม้าศึกหุ้มเกราะเหล็กท่าผงาดยกสองขาหน้า พร้อมเกราะหน้าม้า (Chanfron), โล่ และอัศวินหมวก Armet ถือดาบยาว | [`knight.glb`](public/models/knight.glb) |
-| **Rook (เรือป้อมปราการ)** | ป้อมปราการหินก่ออิฐ หอคอยมุม 4 ด้าน ซุ้มประตูเหล็ก Portcullis ช่องยิงธนู และแขนศิลากุมดาบใหญ่ | [`rook.glb`](public/models/rook.glb) |
-| **Pawn (เบี้ยทหารราบ)** | ทหารคุกเข่าแนวหน้า สวมหมวก Kettle-Sallet สนับเข่า โล่หลัง และดาบสั้นไขว้คู่หน้าอก | [`pawn.glb`](public/models/pawn.glb) |
+| **King (องค์ราชา)** | ราชาทรงยืนสวมเกราะไหล่กว้าง ผ้าคลุมไหล่ โล่กษัตริย์ มงกุฎประดับลูกโลกกางเขน กุมดาบใหญ่ปลายชี้พื้น (ทิ้งดาบเมื่อถูกรุกฆาต) | [`king.glb`](public/models/king.glb) |
+| **Queen (องค์ราชินี)** | ราชินีทรงยืนหุ่นเพรียวยาว คอปกตั้งสูงทรงโกธิค ผ้าคลุมยาว จับจีบผ้าแนวดิ่ง มงกุฎ 4 แฉก พร้อมดาบใหญ่ยาว | [`queen.glb`](public/models/queen.glb) |
+| **Bishop (บิชอป)** | นักบวชยืนชุดคลุมจับจีบแนวดิ่ง สวมหมวก Mitre แยก 2 ยอด ถือไม้เท้าหัวโค้งทรงแกะ (Shepherd's Crook Crosier) และดาบ Arming Sword | [`bishop.glb`](public/models/bishop.glb) |
+| **Knight (อัศวินม้าศึก)** | ม้าศึกหุ้มเกราะท่าผงาดยกสองขาหน้า 45° หางสะบัด พร้อมอัศวินขี่หลังถือโล่และดาบยาว | [`knight.glb`](public/models/knight.glb) |
+| **Rook (เรือป้อมปราการ)** | หอคอยหินก่ออิฐทรงเรียวสูง มีนักรบสวมเกราะโผล่ครึ่งตัวด้านบน ถือโล่โค้งใหญ่ Kite Shield แขนซ้ายและดาบแขนขวา | [`rook.glb`](public/models/rook.glb) |
+| **Pawn (เบี้ยทหารราบ)** | ทหารคุกเข่าหมอบแนวหน้า สวมหมวก Kettle-Hat ปีกกว้าง โล่หลังโค้งลายซี่นูนขนาดใหญ่ และดาบสั้นไขว้หน้าอก | [`pawn.glb`](public/models/pawn.glb) |
 
 > ไฟล์ต้นฉบับ Blender ทั้งฉาก 32 ตัว: [`blender/wizard_chess_master.blend`](blender/wizard_chess_master.blend) · ไฟล์รวมชุดโมเดลสำหรับเว็บ: [`public/models/wizard_chess_set.glb`](public/models/wizard_chess_set.glb)
 
