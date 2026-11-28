@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizard's Chess — หมากรุกพ่อมดฮอกวอตส์ (2D & 3D Blender Edition)</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta property="og:title" content="Wizard's Chess — หมากรุกพ่อมดฮอกวอตส์ (2D & 3D)" />
+  <meta property="og:description" content="เกมหมากรุกพ่อมด 2D/3D โมเดลศิลาอัศวินปั้นจาก Blender ตัวหมากเดินเอง มีอารมณ์ทักท้วง และฟันทำลายกันจนหินแตกกระจาย" />
+  <meta property="og:image" content="https://hogwarts-wizards-chess.vercel.app/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v4M9 5h6"/>
+            <path d="M7 21h10l-1.5-4h-7L7 21z"/>
+            <path d="M8.5 17l1-8h5l1 8"/>
+            <path d="M7 9h10"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Wizard's Chess</h1>
+          <p class="brand-subtitle">หมากรุกพ่อมดศิลาอาถรรพ์ · โมเดลปั้นจริงจาก Blender 4.2</p>
+        </div>
+      </div>
+
+      <!-- Seamless 2D / 3D View Switcher -->
+      <nav class="view-switcher" aria-label="สลับมุมมองกระดาน">
+        <button type="button" class="seg-btn is-active" data-view="3d">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+          </svg>
+          <span>3D ห้องโถง</span>
+        </button>
+        <button type="button" class="seg-btn" data-view="3d-top">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="8"/>
+            <circle cx="12" cy="12" r="2.5"/>
+          </svg>
+          <span>3D มุมสูง</span>
+        </button>
+        <button type="button" class="seg-btn" data-view="2d">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+          </svg>
+          <span>2D แผนผัง</span>
+        </button>
+        <button type="button" class="seg-btn" data-view="3d-roleplay" title="สวมบทบาทแทนตัวหมากในด่านศิลาอาถรรพ์">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+          </svg>
+          <span>สวมบทบาทหมาก</span>
+        </button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="topbar-actions">
+        <button type="button" id="btn-flip" class="icon-btn" title="พลิกมุมมองกระดาน">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+          <span>พลิกกระดาน</span>
+        </button>
+        <button type="button" id="btn-sound" class="icon-btn is-toggled" title="เปิด/ปิดเสียงหินและคมดาบ">
+          <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+          </svg>
+          <span>เสียงประกอบ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="stage-layout">
+      <!-- Interactive 3D / 2D Viewport -->
+      <section class="viewport-panel" aria-label="กระดานหมากรุกพ่อมด">
+        <!-- Status Pill Overlay -->
+        <div class="Hud-top-strip">
+          <div class="turn-indicator" id="turn-badge">
+            <span class="status-dot dot-white" id="turn-dot"></span>
+            <span id="turn-text">ตาเดินของฝ่ายขาว</span>
+          </div>
+          <div class="roleplay-banner hidden" id="roleplay-banner">
+            <span>โหมดศิลาอาถรรพ์: คลิกเลือกหมากฝ่ายท่านเพื่อเข้าไปยืนสวมบทบาท</span>
+            <button type="button" id="btn-clear-roleplay" class="text-action">ยกเลิก</button>
+          </div>
+        </div>
+
+        <!-- 3D WebGL Canvas Container -->
+        <div id="canvas3d-container" class="canvas3d-host">
+          <div id="speech3d-bubble" class="floating-speech hidden"></div>
+          <div id="loading-overlay" class="loading-state">
+            <div class="spinner-ring"></div>
+            <p>กำลังปลุกเสกโมเดลหมากรุกหินจาก Blender (.glb)...</p>
+          </div>
+        </div>
+
+        <!-- 2D Tactical Board Container -->
+        <div id="board2d-container" class="board2d-host hidden"></div>
+
+        <!-- Protest Confirmation Toast when Piece Refuses a Blunder -->
+        <div id="protest-bar" class="protest-toast hidden" role="alert">
+          <div class="protest-content">
+            <span class="protest-badge">ตัวหมากประท้วงคำสั่ง</span>
+            <p id="protest-text"></p>
+          </div>
+          <div class="protest-actions">
+            <button type="button" id="btn-cancel-blunder" class="btn-secondary">เปลี่ยนใจ</button>
+            <button type="button" id="btn-force-blunder" class="btn-danger">บังคับเดินสังเวย</button>
+          </div>
+        </div>
+
+        <!-- Viewport Hint Footer -->
+        <div class="viewport-footer">
+          <span id="camera-hint">ลากเมาส์เพื่อหมุนมุมกล้อง · เลื่อนล้อเมาส์เพื่อซูม · คลิกตัวหมากเพื่อสั่งเดิน</span>
+          <span class="blender-tag">Blender 4.2 GLB · 6 Sculpted Archetypes</span>
+        </div>
+      </section>
+
+      <!-- Right Tactical & Living-Piece Sidebar -->
+      <aside class="sidebar-panel">
+        <!-- Match Setup Card -->
+        <section class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">ตั้งค่าการประลอง</h2>
+            <span class="mono-meta" id="move-counter">ตาที่ 1</span>
+          </div>
+
+          <div class="control-grid">
+            <label class="field-label" for="select-opponent">คู่ต่อสู้</label>
+            <select id="select-opponent" class="select-control">
+              <option value="ron" selected>รอน วีสลีย์ (AI ระดับกลาง)</option>
+              <option value="apprentice">ชุดหมากของเชมัส (AI ฝึกหัด)</option>
+              <option value="mcgonagall">ศ.มักกอนนากัล (AI ด่านศิลาอาถรรพ์)</option>
+              <option value="pvp">เล่นสลับตา 2 คน (Local PvP)</option>
+            </select>
+
+            <label class="field-label" for="select-side">ฝั่งของท่าน</label>
+            <select id="select-side" class="select-control">
+              <option value="w" selected>กองทัพศิลาขาว (เดินก่อน)</option>
+              <option value="b">กองทัพศิลาดำ</option>
+            </select>
+          </div>
+
+          <label class="toggle-row" for="chk-protest">
+            <input type="checkbox" id="chk-protest" checked />
+            <span class="toggle-copy">ตัวหมากทักท้วงก่อนเดินให้เขากินฟรี</span>
+          </label>
+
+          <div class="button-row">
+            <button type="button" id="btn-new-game" class="btn-primary">เริ่มกระดานใหม่</button>
+            <button type="button" id="btn-undo" class="btn-secondary">ย้อนตาเดิน</button>
+          </div>
+        </section>
+
+        <!-- Living Piece Murmurs / Emotion Feed -->
+        <section class="panel-card emotion-card">
+          <div class="card-header">
+            <h2 class="card-title">เสียงบ่นและอารมณ์ตัวหมาก</h2>
+            <span class="live-tag">มีชีวิต</span>
+          </div>
+          <div id="dialogue-feed" class="dialogue-list" aria-live="polite"></div>
+        </section>
+
+        <!-- Shattered Pieces & Move Notation -->
+        <section class="panel-card history-card">
+          <div class="card-header">
+            <h2 class="card-title">ซากหมากที่ถูกทำลาย &amp; บันทึกตาเดิน</h2>
+            <span class="mono-meta" id="material-score">สมดุล</span>
+          </div>
+
+          <div class="captured-row">
+            <span class="captured-label">ขาวถูกทำลาย:</span>
+            <div id="captured-white" class="captured-chips">ยังไม่มี</div>
+          </div>
+          <div class="captured-row">
+            <span class="captured-label">ดำถูกทำลาย:</span>
+            <div id="captured-black" class="captured-chips">ยังไม่มี</div>
+          </div>
+
+          <div id="move-history" class="history-table"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pawn Promotion Modal -->
+  <div id="promotion-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <div class="modal-box">
+      <h3 id="promo-title" class="modal-title">เลื่อนขั้นเบี้ยศิลา</h3>
+      <p class="modal-desc">เบี้ยของท่านฝ่าสมรภูมิถึงสุดกระดาน เลือกร่างศิลาใหม่ที่จะเสกขึ้นแทนที่</p>
+      <div class="promo-choices">
+        <button type="button" class="promo-btn" data-promo="q">ราชินี (Queen)</button>
+        <button type="button" class="promo-btn" data-promo="r">เรือป้อมปราการ (Rook)</button>
+        <button type="button" class="promo-btn" data-promo="b">บิชอป (Bishop)</button>
+        <button type="button" class="promo-btn" data-promo="n">อัศวินม้าศึก (Knight)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="gameover-title" class="modal-title">รุกฆาต</h3>
+      <p id="gameover-desc" class="modal-desc"></p>
+      <div class="button-row">
+        <button type="button" id="btn-close-gameover" class="btn-secondary">ดูกระดานต่อ</button>
+        <button type="button" id="btn-rematch" class="btn-primary">ประลองกระดานใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

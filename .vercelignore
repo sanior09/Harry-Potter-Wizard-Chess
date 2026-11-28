@@ -1,0 +1,8 @@
+.venv
+blender
+*.bat
+*.blend
+*.blend1
+requirements.txt
+node_modules
+dist

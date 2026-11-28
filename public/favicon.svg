@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191e28"/>
+      <stop offset="100%" stop-color="#0a0c10"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0cf85"/>
+      <stop offset="55%" stop-color="#c89d54"/>
+      <stop offset="100%" stop-color="#8a6327"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark Slate Gothic Rounded Shield Tile -->
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#bg)" stroke="url(#gold)" stroke-width="3"/>
+  <!-- Sovereign Cross Apex -->
+  <path d="M32 9v9M27.5 13.5h9" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Imperial Gothic Crowned King Silhouette + Greatsword -->
+  <path d="M18 51h28l-2.5-5.5h-23L18 51z" fill="url(#gold)"/>
+  <path d="M22 43.5l2.5-16.5L18 22l7.5-3.5L32 23l6.5-4.5L46 22l-6.5 5 2.5 16.5H22z" fill="#e8e1d1" stroke="#0d1016" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Point-Down Royal Greatsword Relief -->
+  <path d="M32 25.5v17M26.5 30h11" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+</svg>

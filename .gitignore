@@ -1,0 +1,8 @@
+.vercel
+.env*
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.blend1
+.DS_Store
