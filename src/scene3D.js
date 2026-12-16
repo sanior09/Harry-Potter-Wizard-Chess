@@ -904,17 +904,14 @@ export class WizardScene3D {
   }
 
   showFloatingSpeech(square, text, mood = 'confident') {
-    const actor = this.pieceActors.get(square);
-    const basePos = actor ? actor.root.position.clone() : squareToWorld(square);
-    basePos.y += actor?.type === 'k' || actor?.type === 'q' ? 1.85 : 1.45;
-
     this.speechEl.textContent = text;
     this.speechEl.dataset.mood = mood;
+    this.speechEl.style.left = '';
+    this.speechEl.style.top = '';
     this.speechEl.classList.remove('hidden');
 
     this.activeSpeech = {
       square,
-      worldPos: basePos,
       expireAt: performance.now() + 4200,
     };
   }
@@ -1548,25 +1545,10 @@ export class WizardScene3D {
         this.shakeIntensity = 0;
       }
 
-      // Project 3D speech bubble onto screen
-      if (this.activeSpeech) {
-        if (now > this.activeSpeech.expireAt) {
-          this.speechEl.classList.add('hidden');
-          this.activeSpeech = null;
-        } else {
-          const actor = this.pieceActors.get(this.activeSpeech.square);
-          const anchor = actor ? actor.root.position.clone() : this.activeSpeech.worldPos.clone();
-          if (actor) anchor.y += actor.type === 'k' || actor.type === 'q' ? 1.85 : 1.42;
-
-          const proj = anchor.project(this.camera);
-          if (proj.z < 1) {
-            const x = (proj.x * 0.5 + 0.5) * this.container.clientWidth;
-            const y = (-proj.y * 0.5 + 0.5) * this.container.clientHeight;
-            const pad = Math.min(140, Math.floor(this.container.clientWidth * 0.42));
-            this.speechEl.style.left = `${Math.min(this.container.clientWidth - pad, Math.max(pad, x))}px`;
-            this.speechEl.style.top = `${Math.max(48, y)}px`;
-          }
-        }
+      // Auto-hide docked speech bubble after timeout
+      if (this.activeSpeech && now > this.activeSpeech.expireAt) {
+        this.speechEl.classList.add('hidden');
+        this.activeSpeech = null;
       }
 
       this.controls.update();

@@ -88,8 +88,8 @@ export class WizardBoard2D {
 
     wrapper.appendChild(grid);
     wrapper.appendChild(this.fxLayerEl);
-    wrapper.appendChild(this.speechOverlayEl);
     this.container.appendChild(wrapper);
+    this.container.appendChild(this.speechOverlayEl);
 
     this.rebuildSquares();
   }
@@ -197,13 +197,10 @@ export class WizardBoard2D {
       return;
     }
 
-    const leftPct = (info.visualCol + 0.5) * 12.5;
-    const topPct = info.visualRow * 12.5;
-
     this.speechOverlayEl.textContent = text;
     this.speechOverlayEl.dataset.mood = mood;
-    this.speechOverlayEl.style.left = `${Math.min(82, Math.max(18, leftPct))}%`;
-    this.speechOverlayEl.style.top = `${Math.max(6, topPct)}%`;
+    this.speechOverlayEl.style.left = '';
+    this.speechOverlayEl.style.top = '';
     this.speechOverlayEl.classList.remove('hidden');
 
     clearTimeout(this._speechTimer);
