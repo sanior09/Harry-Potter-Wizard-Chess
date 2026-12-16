@@ -344,8 +344,7 @@ body {
   right: 16px;
   max-width: min(360px, calc(100% - 210px));
   padding: 8px 14px;
-  background: rgba(15, 18, 24, 0.90);
-  backdrop-filter: blur(6px);
+  background: rgba(15, 18, 24, 0.94);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-ctrl);
   color: var(--text-primary);
@@ -846,8 +845,7 @@ body {
   z-index: 45;
   background:
     radial-gradient(900px 520px at 50% 10%, rgba(200, 157, 84, 0.12), transparent 65%),
-    rgba(7, 9, 13, 0.90);
-  backdrop-filter: blur(10px);
+    rgba(7, 9, 13, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;

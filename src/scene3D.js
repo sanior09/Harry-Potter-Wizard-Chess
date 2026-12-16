@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { soundEngine } from './soundEngine.js';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -278,9 +279,11 @@ export class WizardScene3D {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
 
@@ -332,8 +335,6 @@ export class WizardScene3D {
       color: 0x0c0e12,
       roughness: 0.92,
       metalness: 0.05,
-      bumpMap: this.stoneBump,
-      bumpScale: 0.04,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -458,35 +459,33 @@ export class WizardScene3D {
       }
     }
 
-    // 8 Atmospheric Outer Hogwarts Gothic Stone Columns & Lintel Beams around Chamber Perimeter
+    // 8 Atmospheric Outer Hogwarts Gothic Stone Columns & Lintel Beams (merged into 1 draw call)
     const colShaftGeo = new THREE.CylinderGeometry(0.50, 0.62, 13.2, 8);
     const colCapGeo = new THREE.BoxGeometry(1.42, 0.44, 1.42);
     const colMat = new THREE.MeshStandardMaterial({
       color: 0x171a22,
       roughness: 0.88,
       metalness: 0.06,
-      bumpMap: this.stoneBump,
-      bumpScale: 0.03,
     });
     const colPositions = [];
+    const stoneParts = [];
     for (let c = 0; c < 8; c++) {
       const ang = (c * Math.PI * 2) / 8 + Math.PI / 8;
       const cx = Math.cos(ang) * 14.5;
       const cz = Math.sin(ang) * 14.5;
       colPositions.push(new THREE.Vector3(cx, 0, cz));
 
-      const shaft = new THREE.Mesh(colShaftGeo, colMat);
-      shaft.position.set(cx, 6.2, cz);
-      shaft.receiveShadow = true;
-      this.scene.add(shaft);
+      const sGeo = colShaftGeo.clone();
+      sGeo.translate(cx, 6.2, cz);
+      stoneParts.push(sGeo);
 
-      const base = new THREE.Mesh(colCapGeo, colMat);
-      base.position.set(cx, -0.15, cz);
-      this.scene.add(base);
+      const bGeo = colCapGeo.clone();
+      bGeo.translate(cx, -0.15, cz);
+      stoneParts.push(bGeo);
 
-      const capital = new THREE.Mesh(colCapGeo, colMat);
-      capital.position.set(cx, 12.8, cz);
-      this.scene.add(capital);
+      const cGeo = colCapGeo.clone();
+      cGeo.translate(cx, 12.8, cz);
+      stoneParts.push(cGeo);
     }
 
     // Overhead stone lintel arches connecting perimeter columns
@@ -496,11 +495,17 @@ export class WizardScene3D {
       const mid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
       const span = p0.distanceTo(p1);
       const beamGeo = new THREE.BoxGeometry(span, 0.68, 0.72);
-      const beam = new THREE.Mesh(beamGeo, colMat);
-      beam.position.set(mid.x, 13.25, mid.z);
-      beam.rotation.y = Math.atan2(p0.z - p1.z, p1.x - p0.x);
-      this.scene.add(beam);
+      beamGeo.rotateY(Math.atan2(p0.z - p1.z, p1.x - p0.x));
+      beamGeo.translate(mid.x, 13.25, mid.z);
+      stoneParts.push(beamGeo);
     }
+    const mergedCols = mergeGeometries(stoneParts, false);
+    if (mergedCols) {
+      this.scene.add(new THREE.Mesh(mergedCols, colMat));
+    }
+    stoneParts.forEach((g) => g.dispose());
+    colShaftGeo.dispose();
+    colCapGeo.dispose();
 
     // Crisp golden engraved coordinate runes visible cleanly on the stone rim
     const labelGeo = new THREE.PlaneGeometry(0.34, 0.34);
@@ -542,21 +547,20 @@ export class WizardScene3D {
     const flameInnerMat = new THREE.MeshBasicMaterial({ color: 0xffe48a });
     const glowTex = createTorchGlowTexture();
 
+    const brazierParts = [];
     [
       [-5.1, -5.1],
       [5.1, -5.1],
       [-5.1, 5.1],
       [5.1, 5.1],
     ].forEach(([px, pz], idx) => {
-      const pillar = new THREE.Mesh(pillarGeo, brazierMat);
-      pillar.position.set(px, 0.68, pz);
-      pillar.castShadow = true;
-      pillar.receiveShadow = true;
-      this.scene.add(pillar);
+      const pGeo = pillarGeo.clone();
+      pGeo.translate(px, 0.68, pz);
+      brazierParts.push(pGeo);
 
-      const bowl = new THREE.Mesh(bowlGeo, brazierMat);
-      bowl.position.set(px, 1.82, pz);
-      this.scene.add(bowl);
+      const bGeo = bowlGeo.clone();
+      bGeo.translate(px, 1.82, pz);
+      brazierParts.push(bGeo);
 
       const flameGroup = new THREE.Group();
       flameGroup.position.set(px, 2.16, pz);
@@ -580,11 +584,21 @@ export class WizardScene3D {
 
       this.torchFlames.push({ mesh: flameGroup, glow: glowSprite, phase: idx * 1.7 });
 
-      const tLight = new THREE.PointLight(0xff8c38, 8.2, 18, 1.6);
-      tLight.position.set(px, 2.42, pz);
-      this.scene.add(tLight);
-      this.torchLights.push({ light: tLight, baseIntensity: 8.2, phase: idx * 2.1 });
+      // 2 diagonal PointLights instead of 4 to cut per-pixel fragment shader light loops in half
+      if (idx === 0 || idx === 3) {
+        const tLight = new THREE.PointLight(0xff8c38, 11.5, 22, 1.4);
+        tLight.position.set(px, 2.55, pz);
+        this.scene.add(tLight);
+        this.torchLights.push({ light: tLight, baseIntensity: 11.5, phase: idx * 2.1 });
+      }
     });
+    const mergedBraziers = mergeGeometries(brazierParts, false);
+    if (mergedBraziers) {
+      this.scene.add(new THREE.Mesh(mergedBraziers, brazierMat));
+    }
+    brazierParts.forEach((g) => g.dispose());
+    pillarGeo.dispose();
+    bowlGeo.dispose();
 
     // Enchanted Floating Chamber Dust & Torch Ember Motes (1 single Points draw call)
     const moteCount = 55;
@@ -767,6 +781,7 @@ export class WizardScene3D {
         this.instantiatePieceActor(cell.type, cell.color, sq);
       }
     }
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   updateTileHighlights({ chess, selectedSquare, legalMoves, lastMove, dangerSquare, protestSquare, roleplaySquare }) {
@@ -852,10 +867,10 @@ export class WizardScene3D {
       const yTop = isPortrait ? 12.6 : 12.6;
       return { pos: new THREE.Vector3(0, yTop, zTilt), target: new THREE.Vector3(0, 0.25, 0) };
     }
-    const zMag = isPortrait ? 10.6 : 7.8;
-    const yVal = isPortrait ? 9.8 : 6.5;
+    const zMag = isPortrait ? 10.6 : 7.6;
+    const yVal = isPortrait ? 9.8 : 7.4;
     const zSide = this.flipped ? -zMag : zMag;
-    return { pos: new THREE.Vector3(0, yVal, zSide), target: new THREE.Vector3(0, isPortrait ? 0.2 : 0.35, 0) };
+    return { pos: new THREE.Vector3(0, yVal, zSide), target: new THREE.Vector3(0, 0.25, 0) };
   }
 
   setCameraMode(mode) {
@@ -1418,19 +1433,23 @@ export class WizardScene3D {
       const elapsed = this.clock.elapsedTime;
       const now = performance.now();
 
-      // Subtle living breathing sway on idle stone pieces & anxious tremble on endangered piece
+      // Anxious tremble only on the endangered protesting piece (zero idle 32-piece traversal)
       if (!this.isAnimating) {
-        for (const [sq, actor] of this.pieceActors.entries()) {
-          if (sq === this.protestingSquare) {
+        if (this.protestingSquare) {
+          const actor = this.pieceActors.get(this.protestingSquare);
+          if (actor) {
             actor.root.position.x = actor.basePos.x + Math.sin(elapsed * 34) * 0.018;
-          } else {
-            actor.root.position.x = actor.basePos.x;
-            actor.root.rotation.z = Math.sin(elapsed * 1.4 + sq.charCodeAt(0)) * 0.008;
+            this._lastTrembleActor = actor;
           }
+        } else if (this._lastTrembleActor) {
+          this._lastTrembleActor.root.position.x = this._lastTrembleActor.basePos.x;
+          this._lastTrembleActor = null;
         }
+      } else {
+        this.renderer.shadowMap.needsUpdate = true;
       }
 
-      // Flickering Hogwarts Torch Braziers + Halo Glow + Drifting Chamber Motes
+      // Flickering Hogwarts Torch Braziers + Halo Glow + Drifting Chamber Motes (zero GPU buffer upload)
       for (const t of this.torchLights) {
         t.light.intensity = t.baseIntensity + Math.sin(elapsed * 9.5 + t.phase) * 0.95 + Math.cos(elapsed * 17 + t.phase) * 0.50;
       }
@@ -1443,13 +1462,8 @@ export class WizardScene3D {
         }
       }
       if (this.chamberMotes) {
-        const posAttr = this.chamberMotes.geometry.attributes.position;
-        for (let i = 0; i < posAttr.count; i++) {
-          let y = posAttr.getY(i) + dt * 0.16;
-          if (y > 5.4) y = 0.2;
-          posAttr.setY(i, y);
-        }
-        posAttr.needsUpdate = true;
+        this.chamberMotes.rotation.y += dt * 0.04;
+        this.chamberMotes.position.y = Math.sin(elapsed * 0.45) * 0.14;
       }
 
       // Physics update for shattered stone chunks & thrown weapons
