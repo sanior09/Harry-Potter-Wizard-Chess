@@ -73,6 +73,10 @@ class HogwartsWizardsChessGame {
     this.selectEngine = document.getElementById('select-engine');
     this.engineTelemetryEl = document.getElementById('engine-telemetry');
     this.btnBenchmark = document.getElementById('btn-benchmark');
+    this.btnOpenLobby = document.getElementById('btn-open-lobby');
+    this.startLobbyEl = document.getElementById('start-lobby');
+    this.lobbySideGroupEl = document.getElementById('lobby-side-group');
+    this.btnEnterGame = document.getElementById('btn-enter-game');
     this.chkProtest = document.getElementById('chk-protest');
     this.btnNewGame = document.getElementById('btn-new-game');
     this.btnUndo = document.getElementById('btn-undo');
@@ -106,11 +110,78 @@ class HogwartsWizardsChessGame {
       await this.scene3D.loadBlenderModels('/models/wizard_chess_set.glb');
       aiClient.warmup();
       this.loadingEl.classList.add('hidden');
-      this.startNewGame();
+      this.scene3D.syncBoardFromChess(this.chess);
+      this.refreshAllUI();
     } catch (err) {
       console.error('Failed to load Blender GLB:', err);
       this.loadingEl.innerHTML = `<p>โหลดโมเดล .glb ไม่สำเร็จ กรุณาตรวจสอบ public/models/wizard_chess_set.glb</p>`;
     }
+  }
+
+  bindLobbyEvents() {
+    let lobbyOpponent = this.opponent;
+    let lobbySide = this.humanColor;
+
+    const botCards = document.querySelectorAll('.lobby-bot-card');
+    const sideBtns = document.querySelectorAll('.lobby-side-btn');
+
+    const syncLobbyCards = () => {
+      botCards.forEach((c) => {
+        const active = c.dataset.opponent === lobbyOpponent;
+        c.classList.toggle('is-selected', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
+      sideBtns.forEach((b) => {
+        const active = b.dataset.side === lobbySide;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (this.lobbySideGroupEl) {
+        this.lobbySideGroupEl.classList.toggle('is-disabled', lobbyOpponent === 'pvp');
+      }
+    };
+
+    botCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        lobbyOpponent = card.dataset.opponent || 'ron';
+        syncLobbyCards();
+      });
+    });
+
+    sideBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lobbySide = btn.dataset.side || 'w';
+        syncLobbyCards();
+      });
+    });
+
+    this.btnOpenLobby?.addEventListener('click', () => {
+      lobbyOpponent = this.opponent;
+      lobbySide = this.humanColor;
+      syncLobbyCards();
+      this.startLobbyEl?.classList.remove('hidden');
+    });
+
+    this.btnEnterGame?.addEventListener('click', () => {
+      this.opponent = lobbyOpponent;
+      this.humanColor = lobbySide;
+      this.flipped = this.opponent !== 'pvp' && this.humanColor === 'b';
+
+      if (this.selectOpponent) this.selectOpponent.value = this.opponent;
+      if (this.selectSide) {
+        this.selectSide.value = this.humanColor;
+        this.selectSide.disabled = this.opponent === 'pvp';
+      }
+
+      this.btnFlip.classList.toggle('is-toggled', this.flipped);
+      this.btnFlip.setAttribute('aria-pressed', String(this.flipped));
+      this.scene3D.setFlipped(this.flipped);
+      this.board2D.setFlipped(this.flipped);
+
+      this.startLobbyEl?.classList.add('hidden');
+      this.scene3D.handleResize();
+      this.startNewGame();
+    });
   }
 
   bindUI() {
@@ -146,6 +217,8 @@ class HogwartsWizardsChessGame {
     });
 
     this.btnBenchmark?.addEventListener('click', () => this.runEngineBenchmark());
+
+    this.bindLobbyEvents();
 
     this.chkProtest.addEventListener('change', () => {
       this.protestEnabled = this.chkProtest.checked;

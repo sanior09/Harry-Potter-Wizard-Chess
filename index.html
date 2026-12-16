@@ -193,6 +193,7 @@
             <button type="button" id="btn-new-game" class="btn-primary">เริ่มกระดานใหม่</button>
             <button type="button" id="btn-undo" class="btn-secondary">ย้อนตาเดิน</button>
           </div>
+          <button type="button" id="btn-open-lobby" class="btn-lobby-link">กลับหน้าเลือกบอท &amp; สมรภูมิ</button>
         </section>
 
         <!-- Living Piece Murmurs / Emotion Feed -->
@@ -249,6 +250,110 @@
         <button type="button" id="btn-close-gameover" class="btn-secondary">ดูกระดานต่อ</button>
         <button type="button" id="btn-rematch" class="btn-primary">ประลองกระดานใหม่</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Start Lobby Screen (Bot & Map Selection) -->
+  <div id="start-lobby" class="lobby-backdrop" role="dialog" aria-modal="true" aria-labelledby="lobby-title">
+    <div class="lobby-card">
+      <header class="lobby-header">
+        <div class="brand-emblem lobby-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v4M9 5h6"/>
+            <path d="M7 21h10l-1.5-4h-7L7 21z"/>
+            <path d="M8.5 17l1-8h5l1 8"/>
+            <path d="M7 9h10"/>
+          </svg>
+        </div>
+        <div>
+          <span class="lobby-eyebrow">HOGWARTS CHAMBER EDITION</span>
+          <h2 id="lobby-title" class="lobby-title">WIZARD’S CHESS</h2>
+          <p class="lobby-subtitle">เลือกคู่ประลองและสมรภูมิศิลาอาถรรพ์ก่อนเข้าสู่กระดาน</p>
+        </div>
+      </header>
+
+      <div class="lobby-section">
+        <div class="lobby-section-head">
+          <h3>1. เลือกคู่ต่อสู้ (AI / ผู้เล่น)</h3>
+          <span class="lobby-hint">ขับเคลื่อนด้วย Rust WebAssembly</span>
+        </div>
+        <div class="lobby-bot-grid" role="radiogroup" aria-label="เลือกคู่ต่อสู้">
+          <button type="button" class="lobby-bot-card" data-opponent="apprentice" aria-pressed="false">
+            <div class="bot-card-top">
+              <span class="bot-name">ชุดหมากของเชมัส</span>
+              <span class="bot-tier tier-easy">ฝึกหัด</span>
+            </div>
+            <p class="bot-desc">เดินสนุกเป็นกันเอง มีจังหวะพลาดให้ฝึกจับทาง (Depth 2)</p>
+          </button>
+
+          <button type="button" class="lobby-bot-card is-selected" data-opponent="ron" aria-pressed="true">
+            <div class="bot-card-top">
+              <span class="bot-name">รอน วีสลีย์</span>
+              <span class="bot-tier tier-mid">ระดับกลาง</span>
+            </div>
+            <p class="bot-desc">สไตล์บุกด้วยอัศวินม้าศึกและกล้าแลกหมากดุดัน (Depth 5)</p>
+          </button>
+
+          <button type="button" class="lobby-bot-card" data-opponent="mcgonagall" aria-pressed="false">
+            <div class="bot-card-top">
+              <span class="bot-name">ศ.มักกอนนากัล</span>
+              <span class="bot-tier tier-hard">ด่านศิลาอาถรรพ์</span>
+            </div>
+            <p class="bot-desc">คิดลึก รอบคอบ คุมโครงสร้างเบี้ยและป้องกันคิงแน่นหนา (Depth 7)</p>
+          </button>
+
+          <button type="button" class="lobby-bot-card" data-opponent="pvp" aria-pressed="false">
+            <div class="bot-card-top">
+              <span class="bot-name">เล่นสลับตา 2 คน</span>
+              <span class="bot-tier tier-pvp">Local PvP</span>
+            </div>
+            <p class="bot-desc">ดวลหมากรุกพ่อมดกับเพื่อนบนหน้าจอเดียวกัน</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="lobby-section">
+        <div class="lobby-section-head">
+          <h3>2. เลือกสมรภูมิ / แมพ (Maps)</h3>
+          <span class="lobby-hint">กำลังทยอยอัปเดตฉากใหม่</span>
+        </div>
+        <div class="lobby-map-grid">
+          <button type="button" class="lobby-map-card is-selected" data-map="stone-chamber" aria-pressed="true">
+            <div class="map-card-top">
+              <span class="map-name">ห้องโถงศิลาอาถรรพ์</span>
+              <span class="map-badge badge-ready">พร้อมเล่น</span>
+            </div>
+            <p class="map-desc">กระดานหินอ่อนคบเพลิง 4 มุมและเสาหินโกธิคจากภาคศิลาอาถรรพ์</p>
+          </button>
+
+          <div class="lobby-map-card is-disabled" aria-disabled="true">
+            <div class="map-card-top">
+              <span class="map-name">ห้องโถงใหญ่ฮอกวอตส์</span>
+              <span class="map-badge badge-wip">อยู่ระหว่างการพัฒนา</span>
+            </div>
+            <p class="map-desc">สมรภูมิใต้เพดานต้องมนตร์และเทียนลอยฟ้า (เร็วๆ นี้)</p>
+          </div>
+
+          <div class="lobby-map-card is-disabled" aria-disabled="true">
+            <div class="map-card-top">
+              <span class="map-name">หอคอยดาราศาสตร์</span>
+              <span class="map-badge badge-wip">อยู่ระหว่างการพัฒนา</span>
+            </div>
+            <p class="map-desc">ประลองกลางแสงจันทร์และหมู่ดาวบนยอดปราสาท (เร็วๆ นี้)</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="lobby-footer">
+        <div class="lobby-side-group" id="lobby-side-group">
+          <span class="lobby-side-label">เลือกฝั่ง:</span>
+          <div class="lobby-side-pills">
+            <button type="button" class="lobby-side-btn is-selected" data-side="w" aria-pressed="true">กองทัพศิลาขาว (เดินก่อน)</button>
+            <button type="button" class="lobby-side-btn" data-side="b" aria-pressed="false">กองทัพศิลาดำ</button>
+          </div>
+        </div>
+        <button type="button" id="btn-enter-game" class="lobby-enter-btn">⚔️ เข้าสู่กระดานประลอง</button>
+      </footer>
     </div>
   </div>
 
