@@ -171,6 +171,17 @@
               <option value="w" selected>กองทัพศิลาขาว (เดินก่อน)</option>
               <option value="b">กองทัพศิลาดำ</option>
             </select>
+
+            <label class="field-label" for="select-engine">เอนจิน AI</label>
+            <select id="select-engine" class="select-control">
+              <option value="wasm" selected>Rust Wasm (Web Worker)</option>
+              <option value="js">JS Classic (เดิม)</option>
+            </select>
+          </div>
+
+          <div class="engine-bench-bar">
+            <span id="engine-telemetry" class="mono-meta">พร้อมคำนวณ · Rust Wasm Worker</span>
+            <button type="button" id="btn-benchmark" class="bench-btn" title="วัดเทียบความเร็ว JS เดิม vs Rust Wasm บนกระดานปัจจุบัน">เทียบความเร็ว</button>
           </div>
 
           <label class="toggle-row" for="chk-protest">

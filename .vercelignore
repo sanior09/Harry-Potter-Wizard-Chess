@@ -1,6 +1,7 @@
 .venv
 blender
 docs
+rust-engine
 *.bat
 *.blend
 *.blend1

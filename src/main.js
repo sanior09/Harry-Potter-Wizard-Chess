@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { WizardScene3D } from './scene3D.js';
 import { WizardBoard2D } from './board2D.js';
-import { chooseWizardAIMove } from './chessAI.js';
+import { aiClient } from './ai/aiClient.js';
 import {
   PIECE_THAI_NAMES,
   PIECE_VALUES,
@@ -70,6 +70,9 @@ class HogwartsWizardsChessGame {
 
     this.selectOpponent = document.getElementById('select-opponent');
     this.selectSide = document.getElementById('select-side');
+    this.selectEngine = document.getElementById('select-engine');
+    this.engineTelemetryEl = document.getElementById('engine-telemetry');
+    this.btnBenchmark = document.getElementById('btn-benchmark');
     this.chkProtest = document.getElementById('chk-protest');
     this.btnNewGame = document.getElementById('btn-new-game');
     this.btnUndo = document.getElementById('btn-undo');
@@ -101,6 +104,7 @@ class HogwartsWizardsChessGame {
 
     try {
       await this.scene3D.loadBlenderModels('/models/wizard_chess_set.glb');
+      aiClient.warmup();
       this.loadingEl.classList.add('hidden');
       this.startNewGame();
     } catch (err) {
@@ -130,6 +134,18 @@ class HogwartsWizardsChessGame {
       this.board2D.setFlipped(this.flipped);
       this.startNewGame();
     });
+
+    this.selectEngine?.addEventListener('change', () => {
+      aiClient.setEngineMode(this.selectEngine.value);
+      if (this.engineTelemetryEl) {
+        this.engineTelemetryEl.textContent =
+          this.selectEngine.value === 'wasm'
+            ? 'พร้อมคำนวณ · Rust Wasm Worker'
+            : 'พร้อมคำนวณ · JS Classic Worker';
+      }
+    });
+
+    this.btnBenchmark?.addEventListener('click', () => this.runEngineBenchmark());
 
     this.chkProtest.addEventListener('change', () => {
       this.protestEnabled = this.chkProtest.checked;
@@ -244,6 +260,7 @@ class HogwartsWizardsChessGame {
     this.gameSessionId++;
     clearTimeout(this._aiTimer);
     this._aiTimer = null;
+    aiClient.cancelPending();
     this.scene3D.cancelAnimations();
     this.scene3D.clearRubble();
     this.isBusy = false;
@@ -511,13 +528,26 @@ class HogwartsWizardsChessGame {
     const session = this.gameSessionId;
     this.isBusy = true;
     clearTimeout(this._aiTimer);
+    if (this.engineTelemetryEl) {
+      const modeLabel = aiClient.getEngineMode() === 'wasm' ? 'Rust Wasm' : 'JS Classic';
+      this.engineTelemetryEl.textContent = `กำลังคำนวณ (${modeLabel})...`;
+    }
     this._aiTimer = setTimeout(async () => {
       if (session !== this.gameSessionId) return;
-      const aiMove = chooseWizardAIMove(this.chess.fen(), this.opponent);
+      const result = await aiClient.chooseMove(this.chess.fen(), this.opponent);
       if (session !== this.gameSessionId) return;
+      const aiMove = result?.move;
       if (!aiMove) {
         this.isBusy = false;
         return;
+      }
+
+      if (this.engineTelemetryEl && result?.stats) {
+        const { depth, nodes, elapsedMs, nps } = result.stats;
+        const tag = result.engineUsed === 'wasm' ? 'Wasm' : result.engineUsed === 'js-fallback' ? 'JS Fallback' : 'JS';
+        const npsStr = nps ? ` · ${Math.round(nps / 1000)}k n/s` : '';
+        const nodesStr = nodes ? ` · ${nodes.toLocaleString()}n` : '';
+        this.engineTelemetryEl.textContent = `${tag} D${depth}${nodesStr} · ${elapsedMs}ms${npsStr}`;
       }
 
       if (aiMove.captured) {
@@ -536,7 +566,45 @@ class HogwartsWizardsChessGame {
       }
 
       await this.executeValidatedMove(aiMove.from, aiMove.to, aiMove.promotion);
-    }, 340);
+    }, 220);
+  }
+
+  async runEngineBenchmark() {
+    if (!this.btnBenchmark || this.btnBenchmark.disabled) return;
+    if (this.chess.isGameOver()) return;
+
+    this.btnBenchmark.disabled = true;
+    if (this.engineTelemetryEl) {
+      this.engineTelemetryEl.textContent = 'กำลัง Benchmark JS vs Rust Wasm...';
+    }
+
+    try {
+      const diff = this.opponent === 'pvp' ? 'ron' : this.opponent;
+      const res = await aiClient.runBenchmark(this.chess.fen(), diff);
+      const jsMs = res?.js?.stats?.elapsedMs ?? 0;
+      const wasmStats = res?.wasm?.stats;
+      if (wasmStats) {
+        const npsK = Math.round((wasmStats.nps || 0) / 1000);
+        if (this.engineTelemetryEl) {
+          this.engineTelemetryEl.textContent = `JS ${jsMs}ms (D${res.js.stats.depth}) | Wasm ${wasmStats.elapsedMs}ms (D${wasmStats.depth}, ${npsK}k n/s)`;
+        }
+        this.pushDialogue(
+          'Benchmark เอนจิน',
+          diff.toUpperCase(),
+          `JS Classic: ${jsMs} ms (Depth ${res.js.stats.depth}) vs Rust Wasm: ${wasmStats.elapsedMs} ms (Depth ${wasmStats.depth}, ${wasmStats.nodes.toLocaleString()} nodes, ${npsK}k nodes/sec)`,
+          'confident'
+        );
+      } else if (this.engineTelemetryEl) {
+        this.engineTelemetryEl.textContent = `JS ${jsMs}ms · Wasm ไม่พร้อมใช้งาน`;
+      }
+    } catch (err) {
+      if (this.engineTelemetryEl) {
+        this.engineTelemetryEl.textContent = `Benchmark ผิดพลาด`;
+      }
+      console.error('Benchmark failed:', err);
+    } finally {
+      this.btnBenchmark.disabled = false;
+    }
   }
 
   handleUndo() {
@@ -544,6 +612,7 @@ class HogwartsWizardsChessGame {
     this.gameSessionId++;
     clearTimeout(this._aiTimer);
     this._aiTimer = null;
+    aiClient.cancelPending();
     this.scene3D.cancelAnimations();
     this.isBusy = false;
     this.clearProtest();
