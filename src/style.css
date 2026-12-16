@@ -421,17 +421,19 @@ body {
 /* 2D Board View */
 .board2d-host {
   flex: 1;
+  min-height: 0;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 56px 24px 16px;
+  padding: 52px 16px 12px;
   background: var(--bg-base);
   overflow: hidden;
 }
 
 .board2d-wrapper {
   position: relative;
-  width: min(100%, 600px);
+  width: min(calc(100cqw - 32px), calc(100cqh - 68px), 600px);
   aspect-ratio: 1 / 1;
   padding: 14px;
   background: linear-gradient(145deg, #21252f, #13161d);
@@ -627,6 +629,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -639,6 +642,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .card-header {
@@ -726,14 +730,16 @@ body {
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-ctrl);
+  min-width: 0;
 }
 
 .engine-bench-bar .mono-meta {
   font-size: 11px;
+  line-height: 1.35;
   color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .bench-btn {
@@ -800,6 +806,7 @@ body {
   background: var(--danger);
   color: #ffffff;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .btn-primary:active,
@@ -1010,11 +1017,12 @@ input:focus-visible {
     flex-wrap: wrap;
   }
   .stage-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .viewport-panel {
     height: 64vh;
     min-height: 440px;
+    min-width: 0;
   }
 }
 

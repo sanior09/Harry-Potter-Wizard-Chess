@@ -849,8 +849,8 @@ export class WizardScene3D {
     const isPortrait = (this.camera?.aspect || 1.33) < 1.0;
     if (mode === '3d-top') {
       const zTilt = this.flipped ? -0.01 : 0.01;
-      const yTop = isPortrait ? 11.8 : 11.2;
-      return { pos: new THREE.Vector3(0, yTop, zTilt), target: new THREE.Vector3(0, 0, 0) };
+      const yTop = isPortrait ? 12.6 : 12.6;
+      return { pos: new THREE.Vector3(0, yTop, zTilt), target: new THREE.Vector3(0, 0.25, 0) };
     }
     const zMag = isPortrait ? 10.6 : 7.8;
     const yVal = isPortrait ? 9.8 : 6.5;

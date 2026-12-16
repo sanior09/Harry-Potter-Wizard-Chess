@@ -165,6 +165,8 @@ class HogwartsWizardsChessGame {
 
     this.btnFlip.addEventListener('click', () => {
       this.flipped = !this.flipped;
+      this.btnFlip.classList.toggle('is-toggled', this.flipped);
+      this.btnFlip.setAttribute('aria-pressed', String(this.flipped));
       this.scene3D.setFlipped(this.flipped);
       this.board2D.setFlipped(this.flipped);
       this.refreshBoardHighlights();
@@ -174,6 +176,9 @@ class HogwartsWizardsChessGame {
       this.soundEnabled = !this.soundEnabled;
       soundEngine.setMuted(!this.soundEnabled);
       this.btnSound.classList.toggle('is-toggled', this.soundEnabled);
+      this.btnSound.setAttribute('aria-pressed', String(this.soundEnabled));
+      const label = this.btnSound.querySelector('span');
+      if (label) label.textContent = this.soundEnabled ? 'เสียงประกอบ' : 'ปิดเสียง';
     });
 
     this.btnCancelBlunder.addEventListener('click', () => {
@@ -244,6 +249,8 @@ class HogwartsWizardsChessGame {
         this.scene3D.setCameraMode('3d-roleplay');
         this.cameraHintEl.textContent = 'โหมดด่านศิลาอาถรรพ์ · คลิกหมากฝ่ายเดียวกันเพื่อย้ายร่างที่สวมบทบาท';
       } else {
+        this.roleplayPieceSquare = null;
+        this.scene3D.roleplaySquare = null;
         this.roleplayBannerEl.classList.add('hidden');
         this.scene3D.setCameraMode(mode);
         this.cameraHintEl.textContent =
@@ -278,6 +285,14 @@ class HogwartsWizardsChessGame {
       this.roleplayPieceSquare = this.humanColor === 'w' ? 'g1' : 'g8';
     } else {
       this.roleplayPieceSquare = null;
+      this.scene3D.roleplaySquare = null;
+    }
+
+    if (this.engineTelemetryEl) {
+      this.engineTelemetryEl.textContent =
+        aiClient.getEngineMode() === 'wasm'
+          ? 'พร้อมคำนวณ · Rust Wasm Worker'
+          : 'พร้อมคำนวณ · JS Classic Worker';
     }
 
     this.dialogueFeedEl.innerHTML = '';
