@@ -103,11 +103,29 @@ body {
 }
 
 .brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.beta-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200, 157, 84, 0.45);
+  color: var(--accent);
   line-height: 1.2;
 }
 
@@ -890,6 +908,10 @@ body {
 }
 
 .lobby-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 600;
